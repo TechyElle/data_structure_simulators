@@ -1,3 +1,6 @@
 __pycache__/
 docs/
 dsa_casestudies.py
+demo/
+demo_output/
+demo_tools/
