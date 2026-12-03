@@ -10,10 +10,9 @@ from tkinter import filedialog, ttk
 import customtkinter as ctk
 
 from parking_lot_data import (
-    ACCENT_SAGE,
-    ACCENT_WARM,
+    ACCENT_BLUE,
+    ACCENT_LIGHT_BLUE,
     ANIMATION_FRAMES,
-    BG_SAGE_DARK,
     BTN_BG,
     BTN_DISABLED,
     BTN_DISABLED_TEXT,
@@ -25,8 +24,8 @@ from parking_lot_data import (
     CARD_BORDER,
     CARD_HIGHLIGHT,
     CAR_PALETTE,
+    CAR_TEXT_PALETTE,
     CarStats,
-    ENTRY_CANVAS,
     ENTRY_GREEN,
     EXIT_RED,
     FONT_BODY,
@@ -34,24 +33,34 @@ from parking_lot_data import (
     FONT_CAR_NUM,
     FONT_HEADING,
     FONT_LOG,
+    FONT_STATS,
+    FONT_SLOT,
     FONT_SUBHEAD,
+    FONT_TABLE_HEADING,
     FRAME_DELAY_MS,
     GLASS_BORDER,
     GLASS_HIGHLIGHT,
+    HEADER_BG,
+    HEADER_SUBTEXT,
+    HEADER_TEXT,
     LOT_CAPACITY,
     LogRecord,
     PANEL_BG,
     ParkingLotData,
     ROAD_BG,
+    ROAD_TEXT,
+    SLIDER_TRACK,
     SLOT_BORDER,
     SLOT_FILL,
     STREET_FILL,
+    TABLE_ALT,
     TABLE_BG,
+    TABLE_HEADER,
     TEXT_DARK,
     TEXT_MUTED,
-    TEXT_MUTED_LIGHT,
     TEXT_OFFWHITE,
     TEXT_PRIMARY,
+    WINDOW_BG,
 )
 
 
@@ -289,7 +298,7 @@ class ParkingApp(ctk.CTk):
         self.title("Case Study #1 - Parking Lot (LIFO Stack)")
         self.geometry("1280x720")
         self.minsize(1100, 650)
-        self.configure(fg_color=BG_SAGE_DARK)
+        self.configure(fg_color=WINDOW_BG)
 
         self._build_layout()
         self.bind("<Return>", lambda _evt: self.on_enter_car())
@@ -349,19 +358,19 @@ class ParkingApp(ctk.CTk):
     def _build_header(self, parent: ctk.CTkFrame) -> None:
         try:
             hdr = ctk.CTkFrame(
-                parent, fg_color=BG_SAGE_DARK, corner_radius=18,
-                border_width=1, border_color=ACCENT_SAGE,
+                parent, fg_color=HEADER_BG, corner_radius=18,
+                border_width=1, border_color=ACCENT_BLUE,
             )
-            hdr.grid(row=0, column=0, sticky="ew", padx=12, pady=(12, 6))
+            hdr.grid(row=0, column=0, sticky="ew", padx=12, pady=(12, 8))
             self._add_top_highlight(hdr, GLASS_HIGHLIGHT)
             ctk.CTkLabel(
                 hdr, text="STACK PARKING LOT (LIFO)",
-                font=FONT_HEADING, text_color=TEXT_PRIMARY,
+                font=FONT_HEADING, text_color=HEADER_TEXT,
             ).pack(anchor="w", padx=16, pady=(10, 2))
             self.status_var = tk.StringVar(value="")
             ctk.CTkLabel(
                 hdr, textvariable=self.status_var, font=FONT_BODY,
-                text_color=TEXT_OFFWHITE, anchor="w",
+                text_color=HEADER_SUBTEXT, anchor="w",
             ).pack(fill="x", padx=16, pady=(0, 10))
         except tk.TclError as error:
             self._report_error("display error", "build header", error)
@@ -374,7 +383,7 @@ class ParkingApp(ctk.CTk):
                 parent, fg_color=CARD_BG, corner_radius=18,
                 border_width=1, border_color=CARD_BORDER,
             )
-            ctrl.grid(row=1, column=0, sticky="ew", padx=12, pady=6)
+            ctrl.grid(row=1, column=0, sticky="ew", padx=12, pady=8)
             self._add_top_highlight(ctrl, CARD_HIGHLIGHT)
             for col_idx in range(5):
                 ctrl.grid_columnconfigure(col_idx, weight=1)
@@ -388,7 +397,7 @@ class ParkingApp(ctk.CTk):
                 "corner_radius": 16,
                 "border_width": 1,
                 "border_color": BTN_PRESSED,
-                "height": 36,
+                "height": 40,
             }
 
             self.enter_btn = ctk.CTkButton(
@@ -422,6 +431,32 @@ class ParkingApp(ctk.CTk):
                 row=0, column=4, padx=(4, 10), pady=10, sticky="ew"
             )
 
+            for button in (
+                self.enter_btn, self.fill_btn, self.depart_btn,
+                self.reset_btn, self.export_btn,
+            ):
+                button.bind(
+                    "<ButtonPress-1>",
+                    lambda _event, target=button: self._set_button_color(
+                        target, BTN_PRESSED
+                    ),
+                    add="+",
+                )
+                button.bind(
+                    "<ButtonRelease-1>",
+                    lambda _event, target=button: self._set_button_color(
+                        target, BTN_BG
+                    ),
+                    add="+",
+                )
+                button.bind(
+                    "<Leave>",
+                    lambda _event, target=button: self._set_button_color(
+                        target, BTN_BG
+                    ),
+                    add="+",
+                )
+
             row2 = ctk.CTkFrame(ctrl, fg_color="transparent")
             row2.grid(
                 row=1, column=0, columnspan=5, sticky="ew",
@@ -438,7 +473,8 @@ class ParkingApp(ctk.CTk):
                 row2, variable=self.car_var, values=["None"], font=FONT_BODY,
                 fg_color=TABLE_BG, button_color=BTN_BG,
                 button_hover_color=BTN_HOVER, text_color=TEXT_DARK,
-                dropdown_fg_color=TABLE_BG, dropdown_hover_color=BTN_BG,
+                dropdown_fg_color=TABLE_BG,
+                dropdown_hover_color=BTN_HOVER,
                 dropdown_text_color=TEXT_DARK, corner_radius=12,
                 command=self._on_dropdown_select,
             )
@@ -452,8 +488,9 @@ class ParkingApp(ctk.CTk):
 
             self.speed_slider = ctk.CTkSlider(
                 row2, from_=0.5, to=3.0, number_of_steps=10,
-                fg_color=CARD_BORDER, progress_color=ACCENT_SAGE,
+                fg_color=SLIDER_TRACK, progress_color=BTN_PRESSED,
                 button_color=BTN_BG, button_hover_color=BTN_HOVER,
+                border_color=ACCENT_BLUE, border_width=1,
                 command=self._on_speed_change,
             )
             self.speed_slider.set(1.0)
@@ -463,13 +500,25 @@ class ParkingApp(ctk.CTk):
         except Exception as error:
             self._report_error("unexpected error", "build controls", error)
 
+    def _set_button_color(
+        self, button: ctk.CTkButton, color: str
+    ) -> None:
+        try:
+            if color == BTN_BG and button.cget("state") == "disabled":
+                return
+            button.configure(fg_color=color)
+        except tk.TclError as error:
+            self._report_error("display error", "set button color", error)
+        except Exception as error:
+            self._report_error("unexpected error", "set button color", error)
+
     def _build_counters(self, parent: ctk.CTkFrame) -> None:
         try:
             bar = ctk.CTkFrame(
                 parent, fg_color=CARD_BG, corner_radius=18,
                 border_width=1, border_color=CARD_BORDER,
             )
-            bar.grid(row=2, column=0, sticky="ew", padx=12, pady=6)
+            bar.grid(row=2, column=0, sticky="ew", padx=12, pady=8)
             self._add_top_highlight(bar, CARD_HIGHLIGHT)
             self.counter_var = tk.StringVar(value="")
             self.stack_var = tk.StringVar(value="")
@@ -479,7 +528,7 @@ class ParkingApp(ctk.CTk):
             ).pack(anchor="w", padx=14, pady=(8, 2))
             ctk.CTkLabel(
                 bar, textvariable=self.stack_var,
-                font=FONT_LOG, text_color=TEXT_MUTED,
+                font=FONT_STATS, text_color=TEXT_MUTED,
             ).pack(anchor="w", padx=14, pady=(0, 8))
         except tk.TclError as error:
             self._report_error("display error", "build counters", error)
@@ -494,12 +543,13 @@ class ParkingApp(ctk.CTk):
         cols: tuple[str, ...],
         headers: tuple[str, ...],
         widths: tuple[int, ...],
-    ) -> ttk.Treeview:
+        empty_text: str,
+    ) -> tuple[ttk.Treeview, ctk.CTkLabel]:
         frame = ctk.CTkFrame(
             parent, fg_color=CARD_BG, corner_radius=18,
             border_width=1, border_color=CARD_BORDER,
         )
-        frame.grid(row=row, column=0, sticky="nsew", padx=12, pady=6)
+        frame.grid(row=row, column=0, sticky="nsew", padx=12, pady=8)
         self._add_top_highlight(frame, CARD_HIGHLIGHT)
         frame.grid_rowconfigure(1, weight=1)
         frame.grid_columnconfigure(0, weight=1)
@@ -512,11 +562,19 @@ class ParkingApp(ctk.CTk):
         for col_id, head, width in zip(cols, headers, widths):
             tree.heading(col_id, text=head)
             tree.column(col_id, width=width, anchor="w")
-        scroll = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
+        scroll = ttk.Scrollbar(
+            frame, orient="vertical", command=tree.yview,
+            style="Glass.Vertical.TScrollbar",
+        )
         tree.configure(yscrollcommand=scroll.set)
         tree.grid(row=1, column=0, sticky="nsew", padx=(12, 0), pady=(0, 10))
         scroll.grid(row=1, column=1, sticky="ns", padx=(0, 10), pady=(0, 10))
-        return tree
+        empty_label = ctk.CTkLabel(
+            frame, text=empty_text, font=FONT_BODY, text_color=TEXT_MUTED,
+            fg_color=TABLE_BG, corner_radius=8,
+        )
+        empty_label.place(relx=0.5, rely=0.72, anchor="center")
+        return tree, empty_label
 
     def _build_tables(self, parent: ctk.CTkFrame) -> None:
         try:
@@ -524,8 +582,8 @@ class ParkingApp(ctk.CTk):
             style.theme_use("clam")
             style.configure(
                 "Glass.Treeview", background=TABLE_BG, foreground=TEXT_DARK,
-                fieldbackground=TABLE_BG, rowheight=28, font=FONT_LOG,
-                borderwidth=0,
+                fieldbackground=TABLE_BG, rowheight=30, font=FONT_LOG,
+                borderwidth=0, relief="flat",
             )
             style.map(
                 "Glass.Treeview",
@@ -533,28 +591,45 @@ class ParkingApp(ctk.CTk):
                 foreground=[("selected", BTN_TEXT)],
             )
             style.configure(
-                "Glass.Treeview.Heading", background=CANVAS_BG,
-                foreground=TEXT_PRIMARY, font=FONT_BODY_BOLD,
-                borderwidth=0, relief="flat",
+                "Glass.Treeview.Heading", background=TABLE_HEADER,
+                foreground=TEXT_PRIMARY, font=FONT_TABLE_HEADING,
+                borderwidth=0, relief="flat", padding=(10, 8),
             )
             style.map(
                 "Glass.Treeview.Heading",
                 background=[("active", PANEL_BG)],
+                foreground=[("active", TEXT_PRIMARY)],
             )
-            self.log_tree = self._make_tree(
+            style.configure(
+                "Glass.Vertical.TScrollbar", troughcolor=TABLE_BG,
+                background=GLASS_HIGHLIGHT, bordercolor=CARD_BG,
+                lightcolor=GLASS_HIGHLIGHT, darkcolor=GLASS_HIGHLIGHT,
+                arrowsize=14, width=14,
+            )
+            style.map(
+                "Glass.Vertical.TScrollbar",
+                background=[("active", TABLE_HEADER)],
+            )
+            self.log_tree, self.log_empty_label = self._make_tree(
                 parent, 3, "Live Movement Log",
                 ("no", "time", "car", "event", "detail"),
                 ("No.", "Time", "Car", "Event", "Detail"),
                 (45, 90, 65, 75, 250),
+                "No events yet",
             )
             self.log_tree.tag_configure("ENTRY", foreground=ENTRY_GREEN)
             self.log_tree.tag_configure("EXIT", foreground=EXIT_RED)
-            self.sum_tree = self._make_tree(
+            self.log_tree.tag_configure("row_even", background=TABLE_BG)
+            self.log_tree.tag_configure("row_odd", background=TABLE_ALT)
+            self.sum_tree, self.sum_empty_label = self._make_tree(
                 parent, 4, "Per-Car Summary",
                 ("car", "status", "entries", "exits"),
                 ("Car", "Status", "Entries", "Exits"),
                 (70, 180, 90, 90),
+                "No cars yet",
             )
+            self.sum_tree.tag_configure("row_even", background=TABLE_BG)
+            self.sum_tree.tag_configure("row_odd", background=TABLE_ALT)
         except tk.TclError as error:
             self._report_error("display error", "build tables", error)
         except Exception as error:
@@ -725,6 +800,9 @@ class ParkingApp(ctk.CTk):
             left, top = cx - car_w / 2.0, cy - car_h / 2.0
             right, bottom = cx + car_w / 2.0, cy + car_h / 2.0
             color = CAR_PALETTE[(car_num - 1) % len(CAR_PALETTE)]
+            text_color = CAR_TEXT_PALETTE[
+                (car_num - 1) % len(CAR_TEXT_PALETTE)
+            ]
 
             wheel_w = max(4.0, car_w * 0.08)
             wheel_h = max(4.0, car_h * 0.22)
@@ -741,20 +819,16 @@ class ParkingApp(ctk.CTk):
 
             self._draw_rounded_rect(
                 left, top, right, bottom, 8.0, fill=color,
-                outline=ACCENT_WARM if selected else TEXT_OFFWHITE,
+                outline=ACCENT_LIGHT_BLUE if selected else TEXT_OFFWHITE,
                 width=3 if selected else 1,
             )
             self.canvas.create_line(
                 left + 6.0, top + 1.5, right - 6.0, top + 1.5,
                 fill=TEXT_PRIMARY, width=1,
             )
-            self._draw_rounded_rect(
-                left + car_w * 0.16, top + car_h * 0.18,
-                right - car_w * 0.16, bottom - car_h * 0.18,
-                5.0, fill=BG_SAGE_DARK, outline="",
-            )
             self.canvas.create_text(
-                cx, cy, text=str(car_num), fill=TEXT_PRIMARY, font=FONT_CAR_NUM
+                cx, cy, text=str(car_num), fill=text_color,
+                font=FONT_CAR_NUM,
             )
             return (left, top, right, bottom)
         except Exception as error:
@@ -770,7 +844,7 @@ class ParkingApp(ctk.CTk):
             left, top, _right, bottom = rects[stack_size - 1]
             self.canvas.create_text(
                 left - 8, (top + bottom) / 2.0, text="TOP ->",
-                fill=ACCENT_WARM, font=FONT_BODY_BOLD, anchor="e",
+                fill=ACCENT_LIGHT_BLUE, font=FONT_BODY_BOLD, anchor="e",
             )
         except tk.TclError as error:
             self._report_error("display error", "draw top arrow", error)
@@ -789,7 +863,7 @@ class ParkingApp(ctk.CTk):
             )
             self.canvas.create_line(
                 0, road_mid, width, road_mid,
-                fill=ACCENT_WARM, dash=(16, 12), width=2,
+                fill=ROAD_TEXT, dash=(16, 12), width=2,
             )
 
             lot_l, lot_t, lot_r, _ = self.slot_rects[0]
@@ -803,7 +877,7 @@ class ParkingApp(ctk.CTk):
             )
             self.canvas.create_text(
                 (st_l + st_r) / 2.0, st_t * 0.5,
-                text="STREET (holding)", fill=TEXT_OFFWHITE,
+                text="STREET (holding)", fill=TEXT_PRIMARY,
                 font=FONT_BODY_BOLD,
             )
 
@@ -818,26 +892,38 @@ class ParkingApp(ctk.CTk):
                 )
                 self.canvas.create_text(
                     left + 10, (top + bot) / 2.0, text=f"Slot {idx + 1}",
-                    fill=TEXT_MUTED_LIGHT, font=FONT_BODY, anchor="w",
+                    fill=TEXT_PRIMARY, font=FONT_SLOT, anchor="w",
                 )
-            for left, top, right, bot in self.street_rects:
+            for idx, (left, top, right, bot) in enumerate(
+                self.street_rects
+            ):
                 self._draw_rounded_rect(
                     left + 1, top + 2, right - 1, bot - 2, 8.0,
                     fill=STREET_FILL, outline=GLASS_BORDER, dash=(4, 4),
                 )
+                self.canvas.create_line(
+                    left + 8, top + 3, right - 8, top + 3,
+                    fill=GLASS_HIGHLIGHT, width=1,
+                )
+                self.canvas.create_text(
+                    left + 10, (top + bot) / 2.0,
+                    text=f"Street {idx + 1}", fill=TEXT_PRIMARY,
+                    font=FONT_SLOT, anchor="w",
+                )
 
             self.canvas.create_line(
-                lot_l, lot_t, lot_r, lot_t, fill=ACCENT_WARM, width=4
+                lot_l, lot_t, lot_r, lot_t, fill=ACCENT_LIGHT_BLUE, width=4
             )
             self.canvas.create_line(
-                lot_l, lot_t, lot_l, lot_b, fill=ACCENT_SAGE, width=3
+                lot_l, lot_t, lot_l, lot_b, fill=ACCENT_BLUE, width=3
             )
             self.canvas.create_line(
-                lot_r, lot_t, lot_r, lot_b, fill=ACCENT_SAGE, width=3
+                lot_r, lot_t, lot_r, lot_b, fill=ACCENT_BLUE, width=3
             )
             self.canvas.create_text(
                 self.gate_center[0], self.gate_center[1] + 12,
-                text="ENTRANCE / EXIT", fill=ENTRY_CANVAS, font=FONT_BODY_BOLD,
+                text="ENTRANCE / EXIT", fill=ROAD_TEXT,
+                font=FONT_BODY_BOLD,
             )
 
             slot_w = lot_r - lot_l
@@ -915,13 +1001,24 @@ class ParkingApp(ctk.CTk):
                         row.number, row.timestamp, f"Car {row.car}",
                         row.event, row.detail,
                     ),
-                    tags=(row.event,),
+                    tags=(
+                        row.event,
+                        "row_even" if row.number % 2 else "row_odd",
+                    ),
                 )
                 self.log_tree.see(item_id)
+            if self.log_tree.get_children():
+                self.log_empty_label.place_forget()
+            else:
+                self.log_empty_label.place(
+                    relx=0.5, rely=0.72, anchor="center"
+                )
 
             for item_id in self.sum_tree.get_children():
                 self.sum_tree.delete(item_id)
-            for car_num in sorted(data.car_stats.keys()):
+            for row_index, car_num in enumerate(
+                sorted(data.car_stats.keys())
+            ):
                 stats = data.car_stats[car_num]
                 status_str = (
                     f"PARKED slot {stats.slot}"
@@ -934,6 +1031,15 @@ class ParkingApp(ctk.CTk):
                         f"Car {car_num}", status_str,
                         stats.entries, stats.exits,
                     ),
+                    tags=(
+                        "row_even" if row_index % 2 == 0 else "row_odd",
+                    ),
+                )
+            if self.sum_tree.get_children():
+                self.sum_empty_label.place_forget()
+            else:
+                self.sum_empty_label.place(
+                    relx=0.5, rely=0.72, anchor="center"
                 )
         except tk.TclError as error:
             self._report_error("display error", "refresh tables", error)
