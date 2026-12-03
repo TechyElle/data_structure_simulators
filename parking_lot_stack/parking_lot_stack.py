@@ -1,0 +1,1123 @@
+"""Execution engine, GUI, and animation for the parking lot stack."""
+
+from __future__ import annotations
+
+import csv
+from datetime import datetime
+import sys
+import tkinter as tk
+from tkinter import filedialog, ttk
+import customtkinter as ctk
+
+from parking_lot_data import (
+    ANIMATION_FRAMES,
+    BG_DARK,
+    CANVAS_BG,
+    CAR_PALETTE,
+    CARD_BG,
+    CarStats,
+    ENTRY_GREEN,
+    EXIT_RED,
+    FONT_BODY,
+    FONT_BODY_BOLD,
+    FONT_CAR_NUM,
+    FONT_HEADING,
+    FONT_LOG,
+    FONT_SUBHEAD,
+    FRAME_DELAY_MS,
+    LOT_CAPACITY,
+    LogRecord,
+    PANEL_BG,
+    PUP_GOLD,
+    PUP_MAROON,
+    ParkingLotData,
+    ROAD_BG,
+    SLOT_BORDER,
+    TEXT_MUTED,
+    TEXT_PRIMARY,
+)
+
+
+class Stack:
+    """List-backed LIFO stack with a fixed capacity.
+
+    push and pop raise on misuse; the engine catches those errors.
+    """
+
+    def __init__(self, capacity: int = LOT_CAPACITY) -> None:
+        if capacity <= 0:
+            raise ValueError("Capacity must be positive.")
+        self._items: list[int] = []
+        self._capacity = capacity
+
+    def push(self, item: int) -> None:
+        """Put an item on top of the stack."""
+        if self.is_full():
+            raise OverflowError("Stack is full.")
+        self._items.append(item)
+
+    def pop(self) -> int:
+        """Remove and return the top item."""
+        if self.is_empty():
+            raise IndexError("Stack is empty.")
+        return self._items.pop()
+
+    def peek(self) -> int | None:
+        """Return the top item without removing it, or None."""
+        if self.is_empty():
+            return None
+        return self._items[-1]
+
+    def is_empty(self) -> bool:
+        """Return True when the stack has no items."""
+        return len(self._items) == 0
+
+    def is_full(self) -> bool:
+        """Return True when the stack reached its capacity."""
+        return len(self._items) >= self._capacity
+
+    def size(self) -> int:
+        """Return how many items are in the stack."""
+        return len(self._items)
+
+    def capacity(self) -> int:
+        """Return the maximum number of items."""
+        return self._capacity
+
+    def items(self) -> tuple[int, ...]:
+        """Return a bottom-to-top snapshot of the stack."""
+        return tuple(self._items)
+
+    def clear(self) -> None:
+        """Remove every item from the stack."""
+        self._items.clear()
+
+
+class ParkingEngine:
+    """Handles stack parking operations, logging, and move planning."""
+
+    def __init__(self) -> None:
+        self.data = ParkingLotData(
+            lot=Stack(LOT_CAPACITY), street=Stack(LOT_CAPACITY)
+        )
+
+    def reset(self) -> None:
+        """Clear both stacks, logs, and car counters."""
+        self.data.lot.clear()
+        self.data.street.clear()
+        self.data.next_car_number = 1
+        self.data.logs.clear()
+        self.data.car_stats.clear()
+        self.data.total_entries = 0
+        self.data.total_exits = 0
+
+    def parked_cars(self) -> list[int]:
+        """Return parked car numbers from bottom to top."""
+        return list(self.data.lot.items())
+
+    def is_parked(self, car_num: int) -> bool:
+        """Return True if the car is currently in the lot."""
+        return car_num in self.data.lot.items()
+
+    def _record_event(
+        self, car_num: int, event: str, detail: str
+    ) -> LogRecord:
+        """Append a log row and update per-car and global counters."""
+        timestamp = datetime.now().strftime("%H:%M:%S")
+        row = LogRecord(
+            number=len(self.data.logs) + 1,
+            timestamp=timestamp,
+            car=car_num,
+            event=event,
+            detail=detail,
+        )
+        self.data.logs.append(row)
+        stats = self.data.car_stats.get(car_num)
+        if stats is None:
+            stats = CarStats(car=car_num, status="PARKED", slot=None)
+            self.data.car_stats[car_num] = stats
+        if event == "ENTRY":
+            self.data.total_entries += 1
+            stats.entries += 1
+            stats.status = "PARKED"
+            stats.slot = self.data.lot.size()
+        else:
+            self.data.total_exits += 1
+            stats.exits += 1
+            stats.status = "DEPARTED"
+            stats.slot = None
+        return row
+
+    def enter_car(self) -> tuple[bool, int | None, str]:
+        """Push the next numbered car into the lot if space exists."""
+        try:
+            if self.data.lot.is_full():
+                msg = "Lot is full (10/10). Cannot accept another car."
+                return False, None, msg
+            car_num = self.data.next_car_number
+            self.data.next_car_number += 1
+            # push new arrival onto the top of the parking lot stack
+            self.data.lot.push(car_num)
+            self._record_event(car_num, "ENTRY", "lot.push() (new arrival)")
+            slot_num = self.data.lot.size()
+            return True, car_num, f"Car {car_num} parked in Slot {slot_num}."
+        except OverflowError as err:
+            return False, None, f"Parking error: {err}"
+        except Exception as err:
+            return False, None, f"Unexpected enter error: {err}"
+
+    def plan_departure(
+        self, target_car: int
+    ) -> tuple[bool, list[tuple[str, int]], str]:
+        """Build the ordered move list needed to depart target_car."""
+        try:
+            if not self.is_parked(target_car):
+                return False, [], f"Car {target_car} is not in the lot."
+            snapshot = list(self.data.lot.items())
+            blockers: list[int] = []
+            while snapshot and snapshot[-1] != target_car:
+                blockers.append(snapshot.pop())
+            steps: list[tuple[str, int]] = []
+            for blocker in blockers:
+                steps.append(("EXIT_STREET", blocker))
+            steps.append(("EXIT_DEPART", target_car))
+            for blocker in reversed(blockers):
+                steps.append(("REENTER_LOT", blocker))
+            if blockers:
+                msg = (
+                    f"Departing Car {target_car}: "
+                    f"Cars {blockers[0]}..{blockers[-1]} must exit first"
+                )
+            else:
+                msg = f"Departing Car {target_car}: no blockers in the way"
+            return True, steps, msg
+        except Exception as err:
+            return False, [], f"Planning error: {err}"
+
+    def execute_step(self, action: str, car_num: int) -> tuple[bool, str]:
+        """Do one stack move and log its ENTRY or EXIT event."""
+        try:
+            if action == "EXIT_STREET":
+                # blocker leaves the lot and waits on the street
+                moved_car = self.data.lot.pop()
+                self.data.street.push(moved_car)
+                self._record_event(
+                    moved_car, "EXIT", "lot.pop() -> street.push()"
+                )
+            elif action == "EXIT_DEPART":
+                # target car leaves for good
+                departed_car = self.data.lot.pop()
+                self._record_event(departed_car, "EXIT", "Departed")
+            elif action == "REENTER_LOT":
+                # blocker comes back from the street
+                returning_car = self.data.street.pop()
+                self.data.lot.push(returning_car)
+                self._record_event(returning_car, "ENTRY", "Re-entry")
+            else:
+                return False, f"Unknown departure step: {action}"
+            return True, f"Car {car_num} moved."
+        except (IndexError, OverflowError) as err:
+            return False, f"Stack error during step: {err}"
+        except Exception as err:
+            return False, f"Unexpected step error: {err}"
+
+    def depart_car_immediate(self, target_car: int) -> tuple[bool, str]:
+        """Run full LIFO departure synchronously for headless tests."""
+        try:
+            if not self.is_parked(target_car):
+                return False, f"Car {target_car} is not in the lot."
+            while self.data.lot.peek() != target_car:
+                # pop blocking car from lot
+                blocker = self.data.lot.pop()
+                # push blocking car onto temporary street stack
+                self.data.street.push(blocker)
+                self._record_event(
+                    blocker, "EXIT", "lot.pop() -> street.push()"
+                )
+            # pop target car from lot for permanent exit
+            departed = self.data.lot.pop()
+            self._record_event(departed, "EXIT", "Departed")
+            while not self.data.street.is_empty():
+                # pop waiting blocker from street
+                returning = self.data.street.pop()
+                # push blocker back into lot in original order
+                self.data.lot.push(returning)
+                self._record_event(returning, "ENTRY", "Re-entry")
+            return True, f"Car {target_car} departed."
+        except (IndexError, OverflowError) as err:
+            return False, f"Stack error during departure: {err}"
+        except Exception as err:
+            return False, f"Unexpected departure error: {err}"
+
+
+class ParkingApp(ctk.CTk):
+    """Projector-friendly GUI for the Case 1 stack parking lot."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.engine = ParkingEngine()
+        self.selected_car: int | None = None
+        self.is_animating = False
+        self.step_queue: list[tuple[str, int]] = []
+        self.active_sprite: dict[str, object] | None = None
+        self.car_hitboxes: list[tuple[int, float, float, float, float]] = []
+        self.slot_rects: list[tuple[float, float, float, float]] = []
+        self.street_rects: list[tuple[float, float, float, float]] = []
+        self.gate_center: tuple[float, float] = (0.0, 0.0)
+        self.road_y: float = 0.0
+        self.canvas_width: float = 600.0
+        self.canvas_height: float = 680.0
+
+        ctk.set_appearance_mode("dark")
+        self.title("Case Study #1 - Parking Lot (LIFO Stack)")
+        self.geometry("1280x720")
+        self.minsize(1100, 650)
+        self.configure(fg_color=BG_DARK)
+
+        self._build_layout()
+        self.bind("<Return>", lambda _evt: self.on_enter_car())
+        self.bind("<Delete>", lambda _evt: self.on_depart_selected())
+        self.bind("<Escape>", lambda _evt: self._deselect_car())
+        self.refresh_all("Ready. Press Enter or click [Enter Car] to begin.")
+
+    def _build_layout(self) -> None:
+        try:
+            self.grid_columnconfigure(0, weight=5)
+            self.grid_columnconfigure(1, weight=6)
+            self.grid_rowconfigure(0, weight=1)
+
+            left = ctk.CTkFrame(self, fg_color=PANEL_BG, corner_radius=10)
+            left.grid(row=0, column=0, sticky="nsew", padx=(12, 6), pady=12)
+            left.grid_rowconfigure(0, weight=1)
+            left.grid_columnconfigure(0, weight=1)
+
+            self.canvas = tk.Canvas(left, bg=CANVAS_BG, highlightthickness=0)
+            self.canvas.grid(row=0, column=0, sticky="nsew", padx=8, pady=8)
+            self.canvas.bind("<Configure>", self._on_canvas_resize)
+            self.canvas.bind("<Button-1>", self._on_canvas_click)
+
+            right = ctk.CTkFrame(self, fg_color=PANEL_BG, corner_radius=10)
+            right.grid(row=0, column=1, sticky="nsew", padx=(6, 12), pady=12)
+            right.grid_columnconfigure(0, weight=1)
+            right.grid_rowconfigure(3, weight=3)
+            right.grid_rowconfigure(4, weight=2)
+
+            self._build_header(right)
+            self._build_controls(right)
+            self._build_counters(right)
+            self._build_tables(right)
+        except tk.TclError as error:
+            self._report_error("display error", "build layout", error)
+        except Exception as error:
+            self._report_error("unexpected error", "build layout", error)
+
+    def _build_header(self, parent: ctk.CTkFrame) -> None:
+        try:
+            hdr = ctk.CTkFrame(parent, fg_color=PUP_MAROON, corner_radius=8)
+            hdr.grid(row=0, column=0, sticky="ew", padx=10, pady=(10, 6))
+            ctk.CTkLabel(
+                hdr, text="STACK PARKING LOT (LIFO)",
+                font=FONT_HEADING, text_color=PUP_GOLD,
+            ).pack(anchor="w", padx=12, pady=(8, 2))
+            self.status_var = tk.StringVar(value="")
+            ctk.CTkLabel(
+                hdr, textvariable=self.status_var, font=FONT_BODY,
+                text_color=TEXT_PRIMARY, anchor="w",
+            ).pack(fill="x", padx=12, pady=(0, 8))
+        except tk.TclError as error:
+            self._report_error("display error", "build header", error)
+        except Exception as error:
+            self._report_error("unexpected error", "build header", error)
+
+    def _build_controls(self, parent: ctk.CTkFrame) -> None:
+        try:
+            ctrl = ctk.CTkFrame(parent, fg_color=CARD_BG, corner_radius=8)
+            ctrl.grid(row=1, column=0, sticky="ew", padx=10, pady=4)
+            for col_idx in range(5):
+                ctrl.grid_columnconfigure(col_idx, weight=1)
+
+            self.enter_btn = ctk.CTkButton(
+                ctrl, text="Enter Car", font=FONT_BODY_BOLD,
+                fg_color=ENTRY_GREEN, text_color="#0A0A0A",
+                command=self.on_enter_car,
+            )
+            self.enter_btn.grid(row=0, column=0, padx=4, pady=8, sticky="ew")
+
+            self.fill_btn = ctk.CTkButton(
+                ctrl, text="Fill Lot", font=FONT_BODY_BOLD,
+                fg_color=PUP_MAROON, command=self.on_fill_lot,
+            )
+            self.fill_btn.grid(row=0, column=1, padx=4, pady=8, sticky="ew")
+
+            self.depart_btn = ctk.CTkButton(
+                ctrl, text="Depart Selected", font=FONT_BODY_BOLD,
+                fg_color=EXIT_RED, command=self.on_depart_selected,
+            )
+            self.depart_btn.grid(row=0, column=2, padx=4, pady=8, sticky="ew")
+
+            self.reset_btn = ctk.CTkButton(
+                ctrl, text="Reset", font=FONT_BODY_BOLD,
+                fg_color="#3F3F46", command=self.on_reset,
+            )
+            self.reset_btn.grid(row=0, column=3, padx=4, pady=8, sticky="ew")
+
+            self.export_btn = ctk.CTkButton(
+                ctrl, text="Export Log", font=FONT_BODY_BOLD,
+                fg_color=PUP_GOLD, text_color="#0A0A0A",
+                command=self.on_export_log,
+            )
+            self.export_btn.grid(row=0, column=4, padx=4, pady=8, sticky="ew")
+
+            row2 = ctk.CTkFrame(ctrl, fg_color="transparent")
+            row2.grid(
+                row=1, column=0, columnspan=5, sticky="ew", padx=4, pady=(0, 8)
+            )
+            row2.grid_columnconfigure(3, weight=1)
+
+            ctk.CTkLabel(
+                row2, text="Car #:", font=FONT_BODY_BOLD, text_color=PUP_GOLD
+            ).grid(row=0, column=0, padx=(4, 6))
+
+            self.car_var = tk.StringVar(value="None")
+            self.car_menu = ctk.CTkOptionMenu(
+                row2, variable=self.car_var, values=["None"], font=FONT_BODY,
+                fg_color="#3F3F46", button_color=PUP_MAROON,
+                command=self._on_dropdown_select,
+            )
+            self.car_menu.grid(row=0, column=1, sticky="w", padx=(0, 12))
+
+            self.speed_label_var = tk.StringVar(value="Speed: 1.0x")
+            ctk.CTkLabel(
+                row2, textvariable=self.speed_label_var,
+                font=FONT_BODY_BOLD, text_color=TEXT_PRIMARY,
+            ).grid(row=0, column=2, padx=(8, 6))
+
+            self.speed_slider = ctk.CTkSlider(
+                row2, from_=0.5, to=3.0, number_of_steps=10,
+                button_color=PUP_GOLD, progress_color=PUP_MAROON,
+                command=self._on_speed_change,
+            )
+            self.speed_slider.set(1.0)
+            self.speed_slider.grid(row=0, column=3, sticky="ew", padx=4)
+        except tk.TclError as error:
+            self._report_error("display error", "build controls", error)
+        except Exception as error:
+            self._report_error("unexpected error", "build controls", error)
+
+    def _build_counters(self, parent: ctk.CTkFrame) -> None:
+        try:
+            bar = ctk.CTkFrame(parent, fg_color=CARD_BG, corner_radius=8)
+            bar.grid(row=2, column=0, sticky="ew", padx=10, pady=4)
+            self.counter_var = tk.StringVar(value="")
+            self.stack_var = tk.StringVar(value="")
+            ctk.CTkLabel(
+                bar, textvariable=self.counter_var,
+                font=FONT_BODY_BOLD, text_color=TEXT_PRIMARY,
+            ).pack(anchor="w", padx=10, pady=(6, 2))
+            ctk.CTkLabel(
+                bar, textvariable=self.stack_var,
+                font=FONT_LOG, text_color=PUP_GOLD,
+            ).pack(anchor="w", padx=10, pady=(0, 6))
+        except tk.TclError as error:
+            self._report_error("display error", "build counters", error)
+        except Exception as error:
+            self._report_error("unexpected error", "build counters", error)
+
+    def _make_tree(
+        self,
+        parent: ctk.CTkFrame,
+        row: int,
+        title: str,
+        cols: tuple[str, ...],
+        headers: tuple[str, ...],
+        widths: tuple[int, ...],
+    ) -> ttk.Treeview:
+        frame = ctk.CTkFrame(parent, fg_color=CARD_BG, corner_radius=8)
+        frame.grid(row=row, column=0, sticky="nsew", padx=10, pady=4)
+        frame.grid_rowconfigure(1, weight=1)
+        frame.grid_columnconfigure(0, weight=1)
+        ctk.CTkLabel(
+            frame, text=title, font=FONT_SUBHEAD, text_color=PUP_GOLD
+        ).grid(row=0, column=0, sticky="w", padx=10, pady=(6, 2))
+        tree = ttk.Treeview(
+            frame, columns=cols, show="headings", style="Dark.Treeview"
+        )
+        for col_id, head, width in zip(cols, headers, widths):
+            tree.heading(col_id, text=head)
+            tree.column(col_id, width=width, anchor="w")
+        scroll = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
+        tree.configure(yscrollcommand=scroll.set)
+        tree.grid(row=1, column=0, sticky="nsew", padx=(8, 0), pady=(0, 8))
+        scroll.grid(row=1, column=1, sticky="ns", padx=(0, 6), pady=(0, 8))
+        return tree
+
+    def _build_tables(self, parent: ctk.CTkFrame) -> None:
+        try:
+            style = ttk.Style()
+            style.theme_use("clam")
+            style.configure(
+                "Dark.Treeview", background=CANVAS_BG, foreground=TEXT_PRIMARY,
+                fieldbackground=CANVAS_BG, rowheight=26, font=FONT_LOG,
+                borderwidth=0,
+            )
+            style.configure(
+                "Dark.Treeview.Heading", background=PUP_MAROON,
+                foreground=PUP_GOLD, font=FONT_BODY_BOLD, borderwidth=0,
+            )
+            self.log_tree = self._make_tree(
+                parent, 3, "Live Movement Log",
+                ("no", "time", "car", "event", "detail"),
+                ("No.", "Time", "Car", "Event", "Detail"),
+                (45, 90, 65, 75, 250),
+            )
+            self.log_tree.tag_configure("ENTRY", foreground=ENTRY_GREEN)
+            self.log_tree.tag_configure("EXIT", foreground=EXIT_RED)
+            self.sum_tree = self._make_tree(
+                parent, 4, "Per-Car Summary",
+                ("car", "status", "entries", "exits"),
+                ("Car", "Status", "Entries", "Exits"),
+                (70, 180, 90, 90),
+            )
+        except tk.TclError as error:
+            self._report_error("display error", "build tables", error)
+        except Exception as error:
+            self._report_error("unexpected error", "build tables", error)
+
+    def _on_speed_change(self, value: float) -> None:
+        try:
+            self.speed_label_var.set(f"Speed: {value:.1f}x")
+        except tk.TclError as error:
+            self._report_error("display error", "on speed change", error)
+        except Exception as error:
+            self._report_error("unexpected error", "on speed change", error)
+
+    def _on_dropdown_select(self, choice: str) -> None:
+        try:
+            if self.is_animating or choice == "None":
+                return
+            try:
+                car_num = int(choice.replace("Car ", ""))
+                self.selected_car = car_num
+                self.status_var.set(f"Selected Car {car_num} for departure.")
+                self._draw_scene()
+            except ValueError:
+                self.selected_car = None
+        except tk.TclError as error:
+            self._report_error("display error", "on dropdown select", error)
+        except Exception as error:
+            self._report_error("unexpected error", "on dropdown select", error)
+
+    def _deselect_car(self) -> None:
+        try:
+            if self.is_animating:
+                return
+            self.selected_car = None
+            self.car_var.set("None")
+            self.status_var.set("Selection cleared.")
+            self._draw_scene()
+        except tk.TclError as error:
+            self._report_error("display error", "deselect car", error)
+        except Exception as error:
+            self._report_error("unexpected error", "deselect car", error)
+
+    def _report_error(self, kind: str, where: str, error: Exception) -> None:
+        """Show an error in the status bar instead of crashing."""
+        try:
+            print(f"{kind} in {where}: {error}")
+            self.status_var.set(f"{kind.capitalize()} ({where}): {error}")
+        except Exception:
+            print(f"{kind} in {where}: {error}")
+
+    def _set_controls_enabled(self, enabled: bool) -> None:
+        try:
+            state = "normal" if enabled else "disabled"
+            for widget in (
+                self.enter_btn, self.fill_btn, self.depart_btn,
+                self.reset_btn, self.car_menu,
+            ):
+                widget.configure(state=state)
+        except tk.TclError as error:
+            self._report_error("display error", "set controls enabled", error)
+        except Exception as error:
+            self._report_error(
+                "unexpected error", "set controls", error
+            )
+
+    def _on_canvas_resize(self, event: tk.Event) -> None:
+        try:
+            self.canvas_width = max(float(event.width), 320.0)
+            self.canvas_height = max(float(event.height), 320.0)
+            self._draw_scene()
+        except tk.TclError as error:
+            self._report_error("display error", "on canvas resize", error)
+        except Exception as error:
+            self._report_error("unexpected error", "on canvas resize", error)
+
+    def _on_canvas_click(self, event: tk.Event) -> None:
+        try:
+            if self.is_animating:
+                return
+            for car_num, left, top, right, bottom in self.car_hitboxes:
+                if left <= event.x <= right and top <= event.y <= bottom:
+                    self.selected_car = car_num
+                    self.car_var.set(f"Car {car_num}")
+                    self.status_var.set(
+                        f"Selected Car {car_num} for departure."
+                    )
+                    self._draw_scene()
+                    return
+        except tk.TclError as error:
+            self._report_error("display error", "on canvas click", error)
+        except Exception as error:
+            self._report_error("unexpected error", "on canvas click", error)
+
+    def _compute_layout(self) -> None:
+        try:
+            width = self.canvas_width
+            height = self.canvas_height
+            self.road_y = height - height * 0.16
+            top_pad = height * 0.08
+            lane_bottom = self.road_y - height * 0.03
+            slot_h = (lane_bottom - top_pad) / LOT_CAPACITY
+
+            lot_l, lot_r = width * 0.08, width * 0.44
+            st_l, st_r = width * 0.56, width * 0.92
+            self.slot_rects = []
+            self.street_rects = []
+            for idx in range(LOT_CAPACITY):
+                top = top_pad + idx * slot_h
+                bot = top + slot_h
+                self.slot_rects.append((lot_l, top, lot_r, bot))
+                self.street_rects.append((st_l, top, st_r, bot))
+            self.gate_center = ((lot_l + lot_r) / 2.0, lane_bottom)
+        except tk.TclError as error:
+            self._report_error("display error", "compute layout", error)
+        except Exception as error:
+            self._report_error("unexpected error", "compute layout", error)
+
+    def _slot_center(
+        self, rects: list[tuple[float, float, float, float]], stack_idx: int
+    ) -> tuple[float, float]:
+        try:
+            left, top, right, bottom = rects[stack_idx]
+            return ((left + right) / 2.0, (top + bottom) / 2.0)
+        except Exception as error:
+            self._report_error("unexpected error", "slot center", error)
+            return (0.0, 0.0)
+
+    def _draw_car_sprite(
+        self, car_num: int, cx: float, cy: float,
+        car_w: float, car_h: float, selected: bool = False,
+    ) -> tuple[float, float, float, float]:
+        try:
+            left, top = cx - car_w / 2.0, cy - car_h / 2.0
+            right, bottom = cx + car_w / 2.0, cy + car_h / 2.0
+            color = CAR_PALETTE[(car_num - 1) % len(CAR_PALETTE)]
+
+            wheel_w = max(4.0, car_w * 0.08)
+            wheel_h = max(4.0, car_h * 0.22)
+            for wx, wy in (
+                (left + car_w * 0.14, top - wheel_h * 0.35),
+                (right - car_w * 0.14 - wheel_w, top - wheel_h * 0.35),
+                (left + car_w * 0.14, bottom - wheel_h * 0.65),
+                (right - car_w * 0.14 - wheel_w, bottom - wheel_h * 0.65),
+            ):
+                self.canvas.create_rectangle(
+                    wx, wy, wx + wheel_w, wy + wheel_h,
+                    fill="#09090B", outline="",
+                )
+
+            self.canvas.create_rectangle(
+                left, top, right, bottom, fill=color,
+                outline=PUP_GOLD if selected else "#E4E4E7",
+                width=3 if selected else 1,
+            )
+            self.canvas.create_rectangle(
+                left + car_w * 0.16, top + car_h * 0.18,
+                right - car_w * 0.16, bottom - car_h * 0.18,
+                fill="#18181B", outline="",
+            )
+            self.canvas.create_text(
+                cx, cy, text=str(car_num), fill=TEXT_PRIMARY, font=FONT_CAR_NUM
+            )
+            return (left, top, right, bottom)
+        except Exception as error:
+            self._report_error("unexpected error", "draw car sprite", error)
+            return (0.0, 0.0, 0.0, 0.0)
+
+    def _draw_top_arrow(
+        self, rects: list[tuple[float, float, float, float]], stack_size: int
+    ) -> None:
+        try:
+            if stack_size <= 0:
+                return
+            left, top, _right, bottom = rects[stack_size - 1]
+            self.canvas.create_text(
+                left - 8, (top + bottom) / 2.0, text="TOP ->",
+                fill=PUP_GOLD, font=FONT_BODY_BOLD, anchor="e",
+            )
+        except tk.TclError as error:
+            self._report_error("display error", "draw top arrow", error)
+        except Exception as error:
+            self._report_error("unexpected error", "draw top arrow", error)
+
+    def _draw_scene(self) -> None:
+        try:
+            self.canvas.delete("all")
+            self._compute_layout()
+            width, height = self.canvas_width, self.canvas_height
+            road_mid = (self.road_y + height) / 2.0
+
+            self.canvas.create_rectangle(
+                0, self.road_y, width, height, fill=ROAD_BG, outline=""
+            )
+            self.canvas.create_line(
+                0, road_mid, width, road_mid,
+                fill=PUP_GOLD, dash=(16, 12), width=2,
+            )
+
+            lot_l, lot_t, lot_r, _ = self.slot_rects[0]
+            lot_b = self.slot_rects[-1][3]
+            st_l, st_t, st_r, _ = self.street_rects[0]
+
+            self.canvas.create_text(
+                (lot_l + lot_r) / 2.0, lot_t * 0.5,
+                text="DEAD-END LOT (STACK)", fill=PUP_GOLD,
+                font=FONT_BODY_BOLD,
+            )
+            self.canvas.create_text(
+                (st_l + st_r) / 2.0, st_t * 0.5,
+                text="STREET (holding)", fill=TEXT_PRIMARY,
+                font=FONT_BODY_BOLD,
+            )
+
+            for idx, (left, top, right, bot) in enumerate(self.slot_rects):
+                self.canvas.create_rectangle(
+                    left, top, right, bot, outline=SLOT_BORDER, width=1
+                )
+                self.canvas.create_text(
+                    left + 8, (top + bot) / 2.0, text=f"Slot {idx + 1}",
+                    fill=TEXT_MUTED, font=FONT_BODY, anchor="w",
+                )
+            for left, top, right, bot in self.street_rects:
+                self.canvas.create_rectangle(
+                    left, top, right, bot, outline="#3F3F46", dash=(4, 4)
+                )
+
+            self.canvas.create_line(
+                lot_l, lot_t, lot_r, lot_t, fill=PUP_MAROON, width=5
+            )
+            self.canvas.create_line(
+                lot_l, lot_t, lot_l, lot_b, fill=PUP_MAROON, width=4
+            )
+            self.canvas.create_line(
+                lot_r, lot_t, lot_r, lot_b, fill=PUP_MAROON, width=4
+            )
+            self.canvas.create_text(
+                self.gate_center[0], self.gate_center[1] + 12,
+                text="ENTRANCE / EXIT", fill=ENTRY_GREEN, font=FONT_BODY_BOLD,
+            )
+
+            slot_w = lot_r - lot_l
+            car_w = slot_w * 0.46
+            car_h = (self.slot_rects[0][3] - self.slot_rects[0][1]) * 0.72
+            moving_car = (
+                self.active_sprite["car"] if self.active_sprite else None
+            )
+
+            self.car_hitboxes = []
+            lot_items = self.engine.data.lot.items()
+            for idx, car_num in enumerate(lot_items):
+                if car_num == moving_car:
+                    continue
+                cx, cy = self._slot_center(self.slot_rects, idx)
+                box = self._draw_car_sprite(
+                    car_num, cx + slot_w * 0.16, cy, car_w, car_h,
+                    selected=(car_num == self.selected_car),
+                )
+                self.car_hitboxes.append((car_num, *box))
+
+            street_items = self.engine.data.street.items()
+            for idx, car_num in enumerate(street_items):
+                if car_num == moving_car:
+                    continue
+                cx, cy = self._slot_center(self.street_rects, idx)
+                self._draw_car_sprite(car_num, cx, cy, car_w, car_h)
+
+            self._draw_top_arrow(self.slot_rects, len(lot_items))
+            self._draw_top_arrow(self.street_rects, len(street_items))
+
+            if self.active_sprite is not None:
+                self._draw_car_sprite(
+                    int(self.active_sprite["car"]),
+                    float(self.active_sprite["x"]),
+                    float(self.active_sprite["y"]),
+                    car_w, car_h,
+                    selected=(self.active_sprite["car"] == self.selected_car),
+                )
+        except tk.TclError as error:
+            self._report_error("display error", "draw scene", error)
+        except Exception as error:
+            self._report_error("unexpected error", "draw scene", error)
+
+    def _refresh_counters_and_tables(self) -> None:
+        try:
+            data = self.engine.data
+            parked = data.lot.size()
+            free = data.lot.capacity() - parked
+            top_car = data.lot.peek()
+            top_text = f"Car {top_car}" if top_car is not None else "None"
+
+            self.counter_var.set(
+                f"Entries: {data.total_entries}  |  Exits: {data.total_exits}"
+                f"  |  Parked: {parked}  |  Free: {free}"
+            )
+            self.stack_var.set(
+                f"Top: {top_text} | Size: {parked}/{data.lot.capacity()} | "
+                f"isFull={data.lot.is_full()} | isEmpty={data.lot.is_empty()}"
+            )
+
+            parked_labels = [f"Car {num}" for num in self.engine.parked_cars()]
+            self.car_menu.configure(values=parked_labels or ["None"])
+            if self.selected_car in self.engine.parked_cars():
+                self.car_var.set(f"Car {self.selected_car}")
+            else:
+                self.selected_car = None
+                self.car_var.set("None")
+
+            existing = len(self.log_tree.get_children())
+            for row in data.logs[existing:]:
+                item_id = self.log_tree.insert(
+                    "", "end",
+                    values=(
+                        row.number, row.timestamp, f"Car {row.car}",
+                        row.event, row.detail,
+                    ),
+                    tags=(row.event,),
+                )
+                self.log_tree.see(item_id)
+
+            for item_id in self.sum_tree.get_children():
+                self.sum_tree.delete(item_id)
+            for car_num in sorted(data.car_stats.keys()):
+                stats = data.car_stats[car_num]
+                status_str = (
+                    f"PARKED slot {stats.slot}"
+                    if stats.status == "PARKED"
+                    else "DEPARTED"
+                )
+                self.sum_tree.insert(
+                    "", "end",
+                    values=(
+                        f"Car {car_num}", status_str,
+                        stats.entries, stats.exits,
+                    ),
+                )
+        except tk.TclError as error:
+            self._report_error("display error", "refresh tables", error)
+        except Exception as error:
+            self._report_error(
+                "unexpected error", "refresh tables", error
+            )
+
+    def refresh_all(self, status_msg: str | None = None) -> None:
+        """Redraw canvas, counters, and tables."""
+        try:
+            if status_msg is not None:
+                self.status_var.set(status_msg)
+            self._refresh_counters_and_tables()
+            self._draw_scene()
+        except tk.TclError as error:
+            self._report_error("display error", "refresh all", error)
+        except Exception as error:
+            self._report_error("unexpected error", "refresh all", error)
+
+    def on_enter_car(self) -> None:
+        """Handle Enter Car button or Return key."""
+        try:
+            if self.is_animating:
+                return
+            success, car_num, msg = self.engine.enter_car()
+            if not success or car_num is None:
+                self.refresh_all(msg)
+                return
+            self.is_animating = True
+            self._set_controls_enabled(False)
+            self.refresh_all(msg)
+            target_idx = self.engine.data.lot.size() - 1
+            gate_x, _gate_y = self.gate_center
+            slot_x, slot_y = self._slot_center(self.slot_rects, target_idx)
+            lot_w = self.slot_rects[0][2] - self.slot_rects[0][0]
+            road_mid = (self.road_y + self.canvas_height) / 2.0
+            waypoints = [(gate_x, road_mid), (slot_x + lot_w * 0.16, slot_y)]
+            self._animate_sprite(car_num, waypoints, self._finish_animation)
+        except tk.TclError as error:
+            self._report_error("display error", "on enter car", error)
+        except Exception as error:
+            self._report_error("unexpected error", "on enter car", error)
+
+    def on_fill_lot(self) -> None:
+        """Fill the remaining lot slots in one go."""
+        try:
+            if self.is_animating:
+                return
+            if self.engine.data.lot.is_full():
+                self.status_var.set("Lot is already full (10/10).")
+                return
+            while not self.engine.data.lot.is_full():
+                ok, _car, msg = self.engine.enter_car()
+                if not ok:
+                    self.refresh_all(msg)
+                    return
+            self.refresh_all("Filled parking lot to 10/10.")
+        except tk.TclError as error:
+            self._report_error("display error", "fill lot", error)
+        except Exception as error:
+            self._report_error("unexpected error", "fill lot", error)
+
+    def on_depart_selected(self) -> None:
+        """Start animated LIFO departure for the selected car."""
+        try:
+            if self.is_animating:
+                return
+            if self.selected_car is None:
+                self.status_var.set("Select a parked car first.")
+                return
+            ok, steps, msg = self.engine.plan_departure(self.selected_car)
+            if not ok:
+                self.status_var.set(msg)
+                return
+            self.is_animating = True
+            self._set_controls_enabled(False)
+            self.status_var.set(msg)
+            self.step_queue = steps
+            self._run_next_step()
+        except tk.TclError as error:
+            self._report_error("display error", "on depart selected", error)
+        except Exception as error:
+            self._report_error("unexpected error", "on depart selected", error)
+
+    def _run_next_step(self) -> None:
+        """Run the next queued departure move with its animation."""
+        try:
+            if not self.step_queue:
+                self._finish_animation()
+                return
+            action, car_num = self.step_queue.pop(0)
+            self._compute_layout()
+            lot_w = self.slot_rects[0][2] - self.slot_rects[0][0]
+            road_mid = (self.road_y + self.canvas_height) / 2.0
+            lot_size = self.engine.data.lot.size()
+            street_size = self.engine.data.street.size()
+            gate_x = self.gate_center[0]
+            if action == "REENTER_LOT":
+                start = self._slot_center(self.street_rects, street_size - 1)
+                end = self._slot_center(self.slot_rects, lot_size)
+                waypoints = [
+                    start, (start[0], road_mid), (gate_x, road_mid),
+                    (end[0] + lot_w * 0.16, end[1]),
+                ]
+                message = f"Car {car_num} re-entering lot."
+            else:
+                start = self._slot_center(self.slot_rects, lot_size - 1)
+                first = (start[0] + lot_w * 0.16, start[1])
+                if action == "EXIT_STREET":
+                    end = self._slot_center(self.street_rects, street_size)
+                    waypoints = [
+                        first, (gate_x, road_mid), (end[0], road_mid), end,
+                    ]
+                    message = f"Blocker Car {car_num} moving to street."
+                else:
+                    waypoints = [first, (gate_x, road_mid), (-60.0, road_mid)]
+                    message = f"Target Car {car_num} departing permanently."
+            ok, result = self.engine.execute_step(action, car_num)
+            if not ok:
+                self.step_queue.clear()
+                self._finish_animation()
+                self.status_var.set(result)
+                return
+            self.refresh_all(message)
+            self._animate_sprite(car_num, waypoints, self._run_next_step)
+        except tk.TclError as error:
+            self._report_error("display error", "next step", error)
+        except Exception as error:
+            self._report_error("unexpected error", "next step", error)
+
+    def _animate_sprite(
+        self, car_num: int, waypoints: list[tuple[float, float]],
+        on_done: object,
+    ) -> None:
+        """Slide one car sprite along the given waypoints."""
+        try:
+            speed = max(0.5, float(self.speed_slider.get()))
+            frames = max(4, int(round(ANIMATION_FRAMES / speed)))
+            points: list[tuple[float, float]] = []
+            for seg_idx in range(len(waypoints) - 1):
+                start_x, start_y = waypoints[seg_idx]
+                end_x, end_y = waypoints[seg_idx + 1]
+                for step_idx in range(1, frames + 1):
+                    ratio = step_idx / frames
+                    points.append((
+                        start_x + (end_x - start_x) * ratio,
+                        start_y + (end_y - start_y) * ratio,
+                    ))
+
+            def tick(frame_idx: int) -> None:
+                try:
+                    if frame_idx >= len(points):
+                        self.active_sprite = None
+                        self._draw_scene()
+                        on_done()
+                        return
+                    pos_x, pos_y = points[frame_idx]
+                    self.active_sprite = {
+                        "car": car_num, "x": pos_x, "y": pos_y
+                    }
+                    self._draw_scene()
+                    self.after(FRAME_DELAY_MS, lambda: tick(frame_idx + 1))
+                except tk.TclError as error:
+                    self._report_error("display error", "animation", error)
+                except Exception as error:
+                    self._report_error(
+                        "unexpected error", "animation", error
+                    )
+
+            tick(0)
+        except Exception as error:
+            self._report_error("unexpected error", "animate sprite", error)
+
+    def _finish_animation(self) -> None:
+        try:
+            self.active_sprite = None
+            self.is_animating = False
+            self._set_controls_enabled(True)
+            self.refresh_all("Ready.")
+        except tk.TclError as error:
+            self._report_error("display error", "finish animation", error)
+        except Exception as error:
+            self._report_error("unexpected error", "finish animation", error)
+
+    def on_reset(self) -> None:
+        """Reset all stacks, tables, and canvas."""
+        try:
+            if self.is_animating:
+                return
+            self.engine.reset()
+            self.selected_car = None
+            for item_id in self.log_tree.get_children():
+                self.log_tree.delete(item_id)
+            self.refresh_all("Lot reset. Ready for Car 1.")
+        except tk.TclError as error:
+            self._report_error("display error", "on reset", error)
+        except Exception as error:
+            self._report_error("unexpected error", "on reset", error)
+
+    def on_export_log(self) -> None:
+        """Save the movement log to a CSV file."""
+        try:
+            path = filedialog.asksaveasfilename(
+                defaultextension=".csv",
+                filetypes=[("CSV files", "*.csv")],
+                title="Export Parking Log",
+            )
+            if not path:
+                return
+            with open(path, "w", newline="", encoding="utf-8") as handle:
+                writer = csv.writer(handle)
+                writer.writerow(["No.", "Time", "Car", "Event", "Detail"])
+                for row in self.engine.data.logs:
+                    writer.writerow([
+                        row.number, row.timestamp, row.car,
+                        row.event, row.detail,
+                    ])
+            self.status_var.set(f"Exported log to {path}")
+        except OSError as err:
+            self.status_var.set(f"Export failed: {err}")
+        except Exception as err:
+            self.status_var.set(f"Unexpected export error: {err}")
+
+
+class ParkingSelfTest:
+    """Headless checks for the stack and departure rules."""
+
+    def run(self) -> None:
+        """Assert every parking scenario; raise on mismatch."""
+        engine = ParkingEngine()
+        assert engine.data.lot.capacity() == LOT_CAPACITY
+        assert engine.data.lot.is_empty()
+
+        # case a: fill 1-10, depart Car 1
+        for _idx in range(10):
+            ok, _car, _msg = engine.enter_car()
+            assert ok
+        assert engine.data.lot.is_full()
+        ok, _msg = engine.depart_car_immediate(1)
+        assert ok
+        assert engine.data.total_exits == 10
+        assert engine.data.total_entries == 19
+        assert engine.parked_cars() == [2, 3, 4, 5, 6, 7, 8, 9, 10]
+        assert engine.data.car_stats[1].entries == 1
+        assert engine.data.car_stats[1].exits == 1
+        for num in range(2, 11):
+            assert engine.data.car_stats[num].entries == 2
+            assert engine.data.car_stats[num].exits == 1
+
+        # case b: fill 1-10, depart Car 10 (no blockers)
+        engine.reset()
+        for _idx in range(10):
+            engine.enter_car()
+        ok, _msg = engine.depart_car_immediate(10)
+        assert ok
+        assert engine.data.total_exits == 1
+        assert engine.data.total_entries == 10
+        assert engine.parked_cars() == [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+        # case c: fill 1-10, depart Car 5
+        engine.reset()
+        for _idx in range(10):
+            engine.enter_car()
+        ok, _msg = engine.depart_car_immediate(5)
+        assert ok
+        assert engine.data.total_exits == 6
+        assert engine.data.total_entries == 15
+        assert engine.parked_cars() == [1, 2, 3, 4, 6, 7, 8, 9, 10]
+
+        # case d: 11th car on full lot rejected, no log row added
+        engine.reset()
+        for _idx in range(10):
+            engine.enter_car()
+        log_len_before = len(engine.data.logs)
+        ok, car_num, _msg = engine.enter_car()
+        assert not ok and car_num is None
+        assert len(engine.data.logs) == log_len_before
+        assert engine.parked_cars() == list(range(1, 11))
+
+        # case e: departing non-parked car rejected
+        ok, _msg = engine.depart_car_immediate(99)
+        assert not ok
+
+        # case f: after departure, next new car gets next unused number
+        ok, _msg = engine.depart_car_immediate(3)
+        assert ok
+        ok, new_car, _msg = engine.enter_car()
+        assert ok and new_car == 11
+        assert engine.parked_cars() == [1, 2, 4, 5, 6, 7, 8, 9, 10, 11]
+        print("All --selftest assertions passed.")
+
+
+if __name__ == "__main__":
+    try:
+        if "--selftest" in sys.argv:
+            ParkingSelfTest().run()
+        else:
+            app = ParkingApp()
+            app.mainloop()
+    except AssertionError as err:
+        print(f"Selftest failed: {err}")
+        sys.exit(1)
+    except tk.TclError as err:
+        print(f"GUI could not start (display unavailable): {err}")
+        sys.exit(1)
+    except Exception as err:
+        print(f"Application error: {err}")
+        sys.exit(1)
