@@ -81,14 +81,14 @@ CAR_TEXT_PALETTE = (
 UI_FONT = "Segoe UI"
 LOG_FONT = "Consolas"
 FONT_HEADING = (UI_FONT, 22, "bold")
-FONT_SUBHEAD = (UI_FONT, 22, "bold")
+FONT_SUBHEAD = (UI_FONT, 18, "bold")
 FONT_BODY = (UI_FONT, 15)
 FONT_BODY_BOLD = (UI_FONT, 15, "bold")
 FONT_STATS = (UI_FONT, 14, "bold")
 FONT_TABLE_HEADING = (UI_FONT, 14, "bold")
 FONT_LOG = (LOG_FONT, 14)
-FONT_CAR_NUM = (UI_FONT, 16, "bold")
-FONT_SLOT = (UI_FONT, 16, "bold")
+FONT_CAR_NUM = (UI_FONT, 14, "bold")
+FONT_SLOT = (UI_FONT, 14, "bold")
 
 
 @dataclass
