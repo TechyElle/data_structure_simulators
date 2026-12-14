@@ -56,7 +56,7 @@ Visual simulators for our Data Structures and Algorithms (DSA) case studies. Eac
 |:-:|:-------|:---------------|:------:|
 | 1 | `parking_lot_stack/` | Stack (LIFO) | ✅ Done |
 | 2 | `parking_lot_queue/` | Queue (FIFO) | ⏳ Planned |
-| 3 | `binary_tree_traversal/` | Binary tree | ⏳ Planned |
+| 3 | `binary_tree_traversal/` | Binary tree | ✅ Done |
 | 4 | `binary_search_tree/` | Binary search tree | ⏳ Planned |
 | 5 | `towers_of_hanoi/` | Stack-based puzzle | ⏳ Planned |
 
