@@ -1,148 +1,201 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/✦_Data_Structure_Simulators-DSA_Case_Studies-6366F1?style=for-the-badge&logoColor=white" alt="Data Structure Simulators Badge" />
-  <a href="CONTRIBUTING.md" target="_blank"><img src="https://img.shields.io/badge/📋_Coding_Standards-CONTRIBUTING.md-238636?style=for-the-badge&logoColor=white" alt="Coding Standards" /></a>
+  <img src="https://img.shields.io/badge/🧮_DSA-Data_Structure_Simulators-3B82F6?style=for-the-badge&logoColor=white" alt="DSA Simulators Badge" />
 </p>
 
-<div align="center"></div>
-
-<h1 align="center">✦ data_structure_simulators</h1>
+<h1 align="center">🧮 Data Structure Simulators</h1>
 
 <p align="center">
-  <strong>Data Structures and Algorithms (DSA)</strong> &bull; <strong>Visual Case Studies</strong> &bull; <strong>Python &amp; customtkinter</strong><br>
-  📍 Polytechnic University of the Philippines, Manila
+  <strong>Visualize. Step Through. Master Algorithms.</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/GUI-customtkinter-6F4E37?style=flat-square&logoColor=white" alt="customtkinter" />
-  <img src="https://img.shields.io/badge/Stack-LIFO-orange?style=flat-square&logoColor=white" alt="Stack LIFO" />
-  <img src="https://img.shields.io/badge/Queue-FIFO-049fd9?style=flat-square&logoColor=white" alt="Queue FIFO" />
-  <img src="https://img.shields.io/badge/Trees-Binary_%26_BST-238636?style=flat-square&logoColor=white" alt="Trees" />
-  <img src="https://img.shields.io/badge/Git-F05032?style=flat-square&logo=git&logoColor=white" alt="Git" />
-  <img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub" />
+  Interactive Python desktop applications for exploring data structures and algorithms. Each simulator is kept in its own folder, with data/configuration modules separated from its execution engine.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Course-Data_Structures_%26_Algorithms-orange?style=flat-square" alt="Course" />
-  <img src="https://img.shields.io/badge/Case_Studies-5-green?style=flat-square" alt="Case Studies" />
-  <img src="https://img.shields.io/badge/Done-1_of_5-blue?style=flat-square" alt="Progress" />
+  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/CustomTkinter-GUI-1F6AA5?style=flat-square&logo=python&logoColor=white" alt="CustomTkinter" />
+  <img src="https://img.shields.io/badge/Tkinter-Canvas-4B8BBE?style=flat-square&logo=python&logoColor=white" alt="Tkinter" />
+  <img src="https://img.shields.io/badge/OOP-Data_Separated-10B981?style=flat-square&logoColor=white" alt="OOP Architecture" />
 </p>
 
 <p align="center">
-  <a href="#-case-studies">Case Studies</a> •
-  <a href="#-case-1-parking-lot-stack">Case 1</a> •
+  <img src="https://img.shields.io/badge/Case_Studies-5_Complete-22C55E?style=flat-square&logoColor=white" alt="5 Case Studies" />
+  <img src="https://img.shields.io/badge/Tests---selftest_CLI-F59E0B?style=flat-square&logoColor=white" alt="Selftest CLI" />
+  <img src="https://img.shields.io/badge/Platform-Desktop_GUI-0EA5E9?style=flat-square&logoColor=white" alt="Desktop GUI" />
+</p>
+
+<p align="center">
+  <a href="#-introduction">Introduction</a> •
+  <a href="#-simulators">Simulators</a> •
   <a href="#-requirements">Requirements</a> •
-  <a href="#-run">Run</a> •
-  <a href="#-project-structure">Structure</a> •
+  <a href="#-getting-started">Getting Started</a> •
+  <a href="#-run-built-in-checks">Built-in Checks</a> •
+  <a href="#-architecture--design">Architecture</a> •
+  <a href="#-project-structure">Project Structure</a> •
   <a href="#-contributing">Contributing</a> •
   <a href="#-team">Team</a>
 </p>
 
 ---
 
-## 🟢 About
+## 📖 Introduction
+
+**Data Structure Simulators** is a collection of five interactive Python desktop applications built to demonstrate core data structures and algorithms through live animations, movement logs, and visual state inspection.
+
+Each case study lives in its own self-contained folder and follows a strict two-file separation between its declarative **Data Holder** module and its **Execution Engine** and GUI module.
+
+> 💡 **Built for live demos &amp; verification**, every simulator includes a headless `--selftest` CLI mode for quick automated assertions alongside its interactive `customtkinter` desktop interface.
+
+---
+
+## 🧩 Simulators
+
+| Case Study | Folder | What It Demonstrates |
+|:-----------|:-------|:---------------------|
+| 🚗 **Parking Lot (Stack)** | `parking_lot_stack/` | LIFO stack operations and how cars blocking a selected car are moved to the street and restored |
+| 🚙 **Parking Lot (Queue)** | `parking_lot_queue/` | FIFO queue operations where front cars shift up on front exit, or front blockers exit and re-enter at the rear |
+| 🌳 **Binary Tree Traversal** | `binary_tree_traversal/` | Binary tree traversal (in-order, pre-order, post-order) with animated operations |
+| 🔍 **Binary Search Tree** | `binary_search_tree/` | Insert, search, traverse, and delete values in a binary search tree |
+| 🗼 **Towers of Hanoi** | `towers_of_hanoi/` | Solve and visualize the puzzle with configurable disks |
+
+---
+
+## 📋 Requirements
+
+| Dependency | Version / Notes |
+|:-----------|:----------------|
+| 🐍 **Python** | `3.10` or newer |
+| 🎨 **`customtkinter`** | Third-party modern Tkinter UI library |
+| 🖼️ **Tk Support** | Included with most standard Python installers |
+
+Install the third-party dependency with:
 
 ```bash
-$ whoami
-```
-
-Visual simulators for our Data Structures and Algorithms (DSA) case studies. Each case study lives in its own folder and is built with Python and customtkinter.
-
----
-
-## 📚 Case Studies
-
-| # | Folder | Data Structure | Status |
-|:-:|:-------|:---------------|:------:|
-| 1 | `parking_lot_stack/` | Stack (LIFO) | ✅ Done |
-| 2 | `parking_lot_queue/` | Queue (FIFO) | ⏳ Planned |
-| 3 | `binary_tree_traversal/` | Binary tree | ✅ Done |
-| 4 | `binary_search_tree/` | Binary search tree | ⏳ Planned |
-| 5 | `towers_of_hanoi/` | Stack-based puzzle | ⏳ Planned |
-
----
-
-## 🅿️ Case 1: Parking Lot (Stack)
-
-A parking lot with 10 slots and one opening for entrance and exit. Cars park in ascending order (car 1 in slot 1, car 2 in slot 2, and so on). When a car in the middle leaves, every car on top of it must exit first, wait on the street, and re-enter after it leaves.
-
-Every ENTRY and EXIT is logged live. A car that only steps out to let another car leave still counts as an exit.
-
-**Buttons:** Enter Car, Fill Lot, Depart Selected, Reset, Export Log (CSV). Click a car on the canvas, or pick it from the dropdown, to select it for departure.
-
-### How It Maps to Stack Operations
-
-| Parking Event | Stack Operation |
-|:--------------|:----------------|
-| Car enters the lot | `push` onto the lot stack |
-| Car leaves the lot | `pop` from the lot stack |
-| Blocker waits on the street | `push` onto the street stack |
-| Blocker re-enters | `pop` from street, `push` to lot |
-
----
-
-## 🛠 Requirements
-
-* Python 3.12 (3.10 or newer should work)
-* customtkinter
-
-```bash
-py -3.12 -m pip install customtkinter
+py -m pip install customtkinter
 ```
 
 ---
 
-## 💻 Run
+## 🚀 Getting Started
+
+Run each application from its own folder so its local data module can be found.
+
+### Example: Parking Lot (Stack)
 
 ```bash
 cd parking_lot_stack
-py -3.12 parking_lot_stack.py
+py parking_lot_stack.py
 ```
 
-Run the built-in checks without opening the window:
+### Example: Parking Lot (Queue)
 
 ```bash
-py -3.12 parking_lot_stack.py --selftest
+cd parking_lot_queue
+py parking_lot_queue.py
 ```
 
-It should print `All --selftest assertions passed.`
+### All Simulator Entry Points
+
+| Case Study | Entry Point |
+|:-----------|:------------|
+| **Case 1 — Parking Lot (Stack)** | `parking_lot_stack/parking_lot_stack.py` |
+| **Case 2 — Parking Lot (Queue)** | `parking_lot_queue/parking_lot_queue.py` |
+| **Case 3 — Binary Tree Traversal** | `binary_tree_traversal/binary_tree_traversal.py` |
+| **Case 4 — Binary Search Tree** | `binary_search_tree/binary_search_tree.py` |
+| **Case 5 — Towers of Hanoi** | `towers_of_hanoi/towers_of_hanoi.py` |
+
+For example, to start the binary search tree application:
+
+```bash
+cd binary_search_tree
+py binary_search_tree.py
+```
 
 ---
 
-## 🗂 Project Structure
+## ✅ Run Built-in Checks
 
-Each feature follows the same two-file split from [CONTRIBUTING.md](CONTRIBUTING.md):
+Each simulator has a `--selftest` mode that runs without opening its GUI. Run these commands from the corresponding folder:
 
-```text
-parking_lot_stack/
-├── parking_lot_data.py    # constants and data classes only
-└── parking_lot_stack.py   # Stack, engine, GUI, self-test
+```bash
+py parking_lot_stack.py --selftest
+py parking_lot_queue.py --selftest
+py binary_tree_traversal.py --selftest
+py binary_search_tree.py --selftest
+py towers_of_hanoi.py --selftest
 ```
 
-* **Data holder:** state and configuration, no logic.
-* **Execution engine:** imports the data holder and runs the logic.
+Each successful check prints:
+
+```text
+All --selftest assertions passed.
+```
+
+---
+
+## 📐 Architecture &amp; Design
+
+| Principle | Implementation |
+|:----------|:---------------|
+| 🧱 **Data Separation** | Each simulator splits state/constants into a `*_data.py` Data Holder and logic/GUI into the Execution Engine `.py` file |
+| 🧩 **Object-Oriented Design** | Core data structures (`Stack`, `Queue`, tree/puzzle engines) and UI controllers are encapsulated in classes |
+| 🛡️ **Defensive Error Handling** | Functional boundaries are wrapped in `try-except` blocks so GUIs report errors cleanly instead of crashing |
+| 🧪 **Headless Verification** | Every simulator exposes a `--selftest` runner for fast, non-GUI state assertions |
+
+---
+
+## 📁 Project Structure
+
+```text
+.
+├── 📂 binary_search_tree/
+│   ├── 📄 binary_search_tree.py       # Tree operations, interface, and self-test
+│   └── 📄 binary_search_tree_data.py  # Tree state and presentation configuration
+├── 📂 binary_tree_traversal/
+│   ├── 📄 binary_tree_traversal.py    # Traversal logic, interface, and self-test
+│   └── 📄 binary_tree_data.py         # Tree data and presentation configuration
+├── 📂 parking_lot_queue/
+│   ├── 📄 parking_lot_queue.py        # Queue simulation, interface, and self-test
+│   └── 📄 parking_lot_queue_data.py   # Queue state and presentation configuration
+├── 📂 parking_lot_stack/
+│   ├── 📄 parking_lot_stack.py        # Parking simulation, interface, and self-test
+│   └── 📄 parking_lot_data.py         # Parking state and presentation configuration
+├── 📂 towers_of_hanoi/
+│   ├── 📄 towers_of_hanoi.py          # Puzzle logic, interface, and self-test
+│   └── 📄 hanoi_data.py               # Puzzle state and presentation configuration
+├── 📄 CONTRIBUTING.md                 # Repository workflow, naming, and style rules
+└── 📄 README.md                       # You are here!
+```
 
 ---
 
 ## 🤝 Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before you push. In short:
-
-1. Work on your own branch, one case study per branch.
-2. Use `snake_case` for files, folders, functions, and variables.
-3. Keep code lines to 79 characters and comments to 72.
-4. Wrap functional boundaries in `try-except`.
-5. Open a pull request. Do not push straight to `main`.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for repository workflow, naming, architecture, and style guidelines. Work on a feature branch and open a pull request for review.
 
 ---
 
 ## 👥 Team
 
-* TechyElle
-* (add your groupmates here)
-
----
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <strong>TechyElle</strong><br/>
+      <sub>Developer</sub>
+    </td>
+    <td align="center" width="50%">
+      <strong>Groupmates</strong><br/>
+      <sub>Add your groupmates here</sub>
+    </td>
+  </tr>
+</table>
 
 <p align="center">
-  <i>"Learning data structures by watching them work."</i>
+  <strong>Built with 🐍 for interactive Data Structures &amp; Algorithms</strong>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Made_with-Python_3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Made with Python" />
+  <img src="https://img.shields.io/badge/UI_by-CustomTkinter-1F6AA5?style=for-the-badge&logo=python&logoColor=white" alt="UI by CustomTkinter" />
 </p>
