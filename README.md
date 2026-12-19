@@ -195,7 +195,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for repository workflow, naming, architec
 
 ## 👥 Team
 
-TODO: Add team member names and roles.
+- Emmanuel Aguilar
+- Marisol B. Dubpaleg
+- Jayson Cris Mamaril
+- Cielle Mae Peñamora
+- Cristian Talidong
 
 <p align="center">
   <strong>Built with 🐍 for interactive Data Structures &amp; Algorithms</strong>
