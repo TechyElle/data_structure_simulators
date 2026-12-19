@@ -61,6 +61,16 @@ Each case study lives in its own self-contained folder and follows a strict two-
 
 ---
 
+## 🎬 Demos
+
+- [Binary Search Tree](demo/binary_search_tree_demo.mp4)
+- [Binary Tree Traversal](demo/binary_tree_traversal_demo.mp4)
+- [Parking Lot (Queue)](demo/parking_lot_queue_demo.mp4)
+- [Parking Lot (Stack)](demo/parking_lot_stack_demo.mp4)
+- [Towers of Hanoi](demo/towers_of_hanoi_demo.mp4)
+
+---
+
 ## 📋 Requirements
 
 | Dependency | Version / Notes |
@@ -149,6 +159,7 @@ All --selftest assertions passed.
 
 ```text
 .
+├── 📄 .gitignore
 ├── 📂 binary_search_tree/
 │   ├── 📄 binary_search_tree.py       # Tree operations, interface, and self-test
 │   └── 📄 binary_search_tree_data.py  # Tree state and presentation configuration
@@ -164,6 +175,12 @@ All --selftest assertions passed.
 ├── 📂 towers_of_hanoi/
 │   ├── 📄 towers_of_hanoi.py          # Puzzle logic, interface, and self-test
 │   └── 📄 hanoi_data.py               # Puzzle state and presentation configuration
+├── 📂 demo/
+│   ├── 📄 binary_search_tree_demo.mp4
+│   ├── 📄 binary_tree_traversal_demo.mp4
+│   ├── 📄 parking_lot_queue_demo.mp4
+│   ├── 📄 parking_lot_stack_demo.mp4
+│   └── 📄 towers_of_hanoi_demo.mp4
 ├── 📄 CONTRIBUTING.md                 # Repository workflow, naming, and style rules
 └── 📄 README.md                       # You are here!
 ```
@@ -178,18 +195,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for repository workflow, naming, architec
 
 ## 👥 Team
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <strong>TechyElle</strong><br/>
-      <sub>Developer</sub>
-    </td>
-    <td align="center" width="50%">
-      <strong>Groupmates</strong><br/>
-      <sub>Add your groupmates here</sub>
-    </td>
-  </tr>
-</table>
+TODO: Add team member names and roles.
 
 <p align="center">
   <strong>Built with 🐍 for interactive Data Structures &amp; Algorithms</strong>

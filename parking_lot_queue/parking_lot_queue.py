@@ -387,6 +387,7 @@ class ParkingQueueApp(ctk.CTk):
                 border_width=1, border_color=GLASS_BORDER,
             )
             left.grid(row=0, column=0, sticky="nsew", padx=(14, 7), pady=14)
+            left.grid_propagate(False)
             left.grid_rowconfigure(0, weight=1)
             left.grid_columnconfigure(0, weight=1)
 
@@ -400,6 +401,7 @@ class ParkingQueueApp(ctk.CTk):
                 border_width=1, border_color=GLASS_BORDER,
             )
             right.grid(row=0, column=1, sticky="nsew", padx=(7, 14), pady=14)
+            right.grid_propagate(False)
             right.grid_columnconfigure(0, weight=1)
             right.grid_rowconfigure(3, weight=1)
             right.grid_rowconfigure(4, weight=1)
@@ -416,10 +418,12 @@ class ParkingQueueApp(ctk.CTk):
     def _build_header(self, parent: ctk.CTkFrame) -> None:
         try:
             hdr = ctk.CTkFrame(
-                parent, fg_color=HEADER_BG, corner_radius=18,
+                parent, width=640, height=98, fg_color=HEADER_BG,
+                corner_radius=18,
                 border_width=1, border_color=ACCENT_BLUE,
             )
             hdr.grid(row=0, column=0, sticky="ew", padx=12, pady=(8, 4))
+            hdr.grid_propagate(False)
             self._add_top_highlight(hdr, GLASS_HIGHLIGHT)
             ctk.CTkLabel(
                 hdr, text="QUEUE PARKING LOT (FIFO)",
@@ -429,8 +433,9 @@ class ParkingQueueApp(ctk.CTk):
             self.status_label = ctk.CTkLabel(
                 hdr, textvariable=self.status_var, font=FONT_BODY,
                 text_color=HEADER_SUBTEXT, anchor="w", wraplength=520,
+                width=560, height=44,
             )
-            self.status_label.pack(fill="x", padx=12, pady=(0, 6))
+            self.status_label.pack(anchor="w", padx=12, pady=(0, 6))
         except tk.TclError as error:
             self._report_error("display error", "build header", error)
         except Exception as error:
@@ -439,10 +444,12 @@ class ParkingQueueApp(ctk.CTk):
     def _build_controls(self, parent: ctk.CTkFrame) -> None:
         try:
             ctrl = ctk.CTkFrame(
-                parent, fg_color=CARD_BG, corner_radius=18,
+                parent, width=640, height=92, fg_color=CARD_BG,
+                corner_radius=18,
                 border_width=1, border_color=CARD_BORDER,
             )
             ctrl.grid(row=1, column=0, sticky="ew", padx=8, pady=4)
+            ctrl.grid_propagate(False)
             self._add_top_highlight(ctrl, CARD_HIGHLIGHT)
             for col_idx in range(5):
                 ctrl.grid_columnconfigure(col_idx, weight=1)
@@ -553,6 +560,7 @@ class ParkingQueueApp(ctk.CTk):
             ctk.CTkLabel(
                 row2, textvariable=self.speed_label_var,
                 font=FONT_BODY_BOLD, text_color=TEXT_DARK,
+                width=110, height=30, anchor="w",
             ).grid(row=0, column=2, padx=(4, 4))
 
             self.speed_slider = ctk.CTkSlider(
@@ -584,20 +592,24 @@ class ParkingQueueApp(ctk.CTk):
     def _build_counters(self, parent: ctk.CTkFrame) -> None:
         try:
             bar = ctk.CTkFrame(
-                parent, fg_color=CARD_BG, corner_radius=18,
+                parent, width=640, height=82, fg_color=CARD_BG,
+                corner_radius=18,
                 border_width=1, border_color=CARD_BORDER,
             )
             bar.grid(row=2, column=0, sticky="ew", padx=8, pady=4)
+            bar.grid_propagate(False)
             self._add_top_highlight(bar, CARD_HIGHLIGHT)
             self.counter_var = tk.StringVar(value="")
             self.queue_var = tk.StringVar(value="")
             ctk.CTkLabel(
                 bar, textvariable=self.counter_var,
                 font=FONT_STATS, text_color=TEXT_DARK,
+                width=620, height=36, anchor="w", wraplength=600,
             ).pack(anchor="w", padx=10, pady=(4, 0))
             ctk.CTkLabel(
                 bar, textvariable=self.queue_var,
                 font=FONT_STATS, text_color=TEXT_MUTED,
+                width=620, height=36, anchor="w", wraplength=600,
             ).pack(anchor="w", padx=10, pady=(0, 4))
         except tk.TclError as error:
             self._report_error("display error", "build counters", error)
@@ -619,9 +631,11 @@ class ParkingQueueApp(ctk.CTk):
             border_width=1, border_color=CARD_BORDER,
         )
         frame.grid(row=row, column=0, sticky="nsew", padx=8, pady=4)
+        frame.grid_propagate(False)
         self._add_top_highlight(frame, CARD_HIGHLIGHT)
         frame.grid_rowconfigure(1, weight=1)
         frame.grid_columnconfigure(0, weight=1)
+        frame.grid_columnconfigure(1, weight=0, minsize=22)
         ctk.CTkLabel(
             frame, text=title, font=FONT_SUBHEAD, text_color=TEXT_DARK
         ).grid(row=0, column=0, sticky="w", padx=10, pady=(4, 2))
@@ -643,7 +657,8 @@ class ParkingQueueApp(ctk.CTk):
         scroll.grid(row=1, column=1, sticky="ns", padx=(0, 8), pady=(0, 6))
         empty_label = ctk.CTkLabel(
             frame, text=empty_text, font=FONT_BODY, text_color=TEXT_MUTED,
-            fg_color=TABLE_BG, corner_radius=8,
+            fg_color=TABLE_BG, corner_radius=8, width=180, height=32,
+            anchor="center",
         )
         empty_label.place(relx=0.5, rely=0.72, anchor="center")
         return tree, empty_label
@@ -874,6 +889,7 @@ class ParkingQueueApp(ctk.CTk):
     def _draw_car_sprite(
         self, car_num: int, cx: float, cy: float,
         car_w: float, car_h: float, selected: bool = False,
+        sprite_tag: str = "car_sprite",
     ) -> tuple[float, float, float, float]:
         try:
             left, top = cx - car_w / 2.0, cy - car_h / 2.0
@@ -883,7 +899,7 @@ class ParkingQueueApp(ctk.CTk):
             text_color = CAR_TEXT_PALETTE[
                 (car_num - 1) % len(CAR_TEXT_PALETTE)
             ]
-            sprite_tags = ("car_sprite", f"car_{car_num}")
+            sprite_tags = (sprite_tag, "car_sprite", f"car_{car_num}")
 
             wheel_w = max(4.0, car_w * 0.08)
             for wx, wy in (
@@ -1076,6 +1092,7 @@ class ParkingQueueApp(ctk.CTk):
                     selected=(
                         self.active_sprite["car"] == self.selected_car
                     ),
+                    sprite_tag="active_sprite",
                 )
         except tk.TclError as error:
             self._report_error("display error", "draw scene", error)
@@ -1323,10 +1340,18 @@ class ParkingQueueApp(ctk.CTk):
                         on_done()
                         return
                     pos_x, pos_y = points[frame_idx]
+                    previous_sprite = self.active_sprite
                     self.active_sprite = {
                         "car": car_num, "x": pos_x, "y": pos_y
                     }
-                    self._draw_scene()
+                    if previous_sprite is None:
+                        self._draw_scene()
+                    else:
+                        delta_x = pos_x - float(previous_sprite["x"])
+                        delta_y = pos_y - float(previous_sprite["y"])
+                        self.canvas.move(
+                            "active_sprite", delta_x, delta_y
+                        )
                     self.after(FRAME_DELAY_MS, lambda: tick(frame_idx + 1))
                 except tk.TclError as error:
                     self._report_error("display error", "animation", error)

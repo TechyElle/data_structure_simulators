@@ -1,4 +1,5 @@
-"""Execution engine and interface for the binary search tree case study."""
+"""Execution engine and interface for the binary search tree case
+study."""
 
 from __future__ import annotations
 
@@ -76,7 +77,9 @@ class BinarySearchTree:
                 )
             return False
         except Exception as error:
-            raise RuntimeError(f"Could not search for {value}: {error}") from error
+            raise RuntimeError(
+                f"Could not search for {value}: {error}"
+            ) from error
 
     def delete(self, value: int) -> bool:
         """Delete a value and reconnect its children when necessary."""
@@ -144,7 +147,9 @@ class BinarySearchTree:
         except ValueError:
             raise
         except Exception as error:
-            raise RuntimeError(f"Could not traverse the tree: {error}") from error
+            raise RuntimeError(
+                f"Could not traverse the tree: {error}"
+            ) from error
 
     def height(self) -> int:
         """Return tree height measured in nodes, or zero when empty."""
@@ -156,7 +161,9 @@ class BinarySearchTree:
 
             return measure(self.data.root)
         except Exception as error:
-            raise RuntimeError(f"Could not measure tree height: {error}") from error
+            raise RuntimeError(
+                f"Could not measure tree height: {error}"
+            ) from error
 
 
 class BinarySearchTreeApp(ctk.CTk):
@@ -176,7 +183,9 @@ class BinarySearchTreeApp(ctk.CTk):
             self._draw_tree()
             self._update_stats()
         except Exception as error:
-            raise RuntimeError(f"Could not start the simulator: {error}") from error
+            raise RuntimeError(
+                f"Could not start the simulator: {error}"
+            ) from error
 
     def _build_layout(self) -> None:
         try:
@@ -284,7 +293,9 @@ class BinarySearchTreeApp(ctk.CTk):
             self._make_action_button(
                 operations, "Reset", self.on_reset, 4
             )
-            self.status_var = tk.StringVar(value="Enter values to build a tree.")
+            self.status_var = tk.StringVar(
+                value="Enter values to build a tree."
+            )
             ctk.CTkLabel(
                 operations,
                 textvariable=self.status_var,
@@ -314,7 +325,9 @@ class BinarySearchTreeApp(ctk.CTk):
                 xscrollincrement=24,
                 yscrollincrement=24,
             )
-            self.canvas.grid(row=0, column=0, sticky="nsew", padx=(10, 0), pady=10)
+            self.canvas.grid(
+                row=0, column=0, sticky="nsew", padx=(10, 0), pady=10
+            )
             x_scroll = ttk.Scrollbar(
                 tree_panel, orient="horizontal", command=self.canvas.xview
             )
@@ -324,7 +337,9 @@ class BinarySearchTreeApp(ctk.CTk):
             self.canvas.configure(
                 xscrollcommand=x_scroll.set, yscrollcommand=y_scroll.set
             )
-            x_scroll.grid(row=1, column=0, sticky="ew", padx=(10, 0), pady=(0, 10))
+            x_scroll.grid(
+                row=1, column=0, sticky="ew", padx=(10, 0), pady=(0, 10)
+            )
             y_scroll.grid(row=0, column=1, sticky="ns", padx=(0, 10), pady=10)
             self.canvas.bind("<Configure>", lambda _event: self._draw_tree())
 
@@ -347,9 +362,13 @@ class BinarySearchTreeApp(ctk.CTk):
                 anchor="e",
             ).grid(row=0, column=1, sticky="e", padx=(8, 0))
         except tk.TclError as error:
-            raise RuntimeError(f"Could not build the interface: {error}") from error
+            raise RuntimeError(
+                f"Could not build the interface: {error}"
+            ) from error
         except Exception as error:
-            raise RuntimeError(f"Unexpected interface error: {error}") from error
+            raise RuntimeError(
+                f"Unexpected interface error: {error}"
+            ) from error
 
     def _make_action_button(
         self,
@@ -399,7 +418,9 @@ class BinarySearchTreeApp(ctk.CTk):
                 return
             tokens = [token.strip() for token in raw_values.split(",")]
             if any(not token for token in tokens):
-                self._show_status("Check the list: values need commas between them.")
+                self._show_status(
+                    "Check the list: values need commas between them."
+                )
                 return
             values = [int(token) for token in tokens]
             self.engine.clear()
@@ -442,7 +463,9 @@ class BinarySearchTreeApp(ctk.CTk):
             deleted = self.engine.delete(value)
             self._found_value = None
             self._refresh_tree()
-            message = f"Deleted {value}." if deleted else f"{value} was not found."
+            message = (
+                f"Deleted {value}." if deleted else f"{value} was not found."
+            )
             self._show_status(message)
         except Exception as error:
             self._show_status(f"Delete failed: {error}")
@@ -569,14 +592,22 @@ class BinarySearchTreeApp(ctk.CTk):
                     return
                 x_pos, y_pos = positions[id(node)]
                 radius = 23
-                fill = NODE_FOUND if node.value == self._found_value else BABY_BLUE
+                fill = (
+                    NODE_FOUND
+                    if node.value == self._found_value
+                    else BABY_BLUE
+                )
                 self.canvas.create_oval(
                     x_pos - radius,
                     y_pos - radius,
                     x_pos + radius,
                     y_pos + radius,
                     fill=fill,
-                    outline=CREAM if node.value == self._found_value else EDGE_COLOR,
+                    outline=(
+                        CREAM
+                        if node.value == self._found_value
+                        else EDGE_COLOR
+                    ),
                     width=3 if node.value == self._found_value else 2,
                 )
                 self.canvas.create_text(
@@ -614,7 +645,8 @@ class BinarySearchTreeApp(ctk.CTk):
 
 
 class BinarySearchTreeSelfTest:
-    """Headless checks for insertion, traversal, search, and deletion."""
+    """Headless checks for insertion, traversal, search, and
+    deletion."""
 
     def run(self) -> None:
         try:
@@ -630,7 +662,7 @@ class BinarySearchTreeSelfTest:
                 20, 30, 30, 40, 50, 60, 70, 80
             ]
             assert tree.traversal("Preorder") == [
-                50, 30, 20, 30, 40, 70, 60, 80
+                50, 30, 20, 40, 30, 70, 60, 80
             ]
             assert tree.traversal("Postorder") == [
                 20, 30, 40, 30, 60, 80, 70, 50
@@ -639,8 +671,8 @@ class BinarySearchTreeSelfTest:
             assert tree.delete(70)
             assert tree.delete(50)
             assert not tree.delete(999)
-            assert tree.traversal("Inorder") == [30, 40, 60, 80]
-            assert tree.data.node_count == 4
+            assert tree.traversal("Inorder") == [30, 30, 40, 60, 80]
+            assert tree.data.node_count == 5
             tree.clear()
             assert tree.data.root is None
             assert tree.data.node_count == 0

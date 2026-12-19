@@ -326,7 +326,8 @@ class ParkingApp(ctk.CTk):
         self.refresh_all("Ready. Press Enter or click [Enter Car] to begin.")
 
     def _set_dpi_awareness(self) -> None:
-        """Enable per-monitor DPI handling before Tk creates its window."""
+        """Enable per-monitor DPI handling before Tk creates its
+        window."""
         try:
             awareness = ctypes.c_int()
             result = ctypes.windll.shcore.GetProcessDpiAwareness(
@@ -827,7 +828,8 @@ class ParkingApp(ctk.CTk):
         radius: float,
         **kwargs: object,
     ) -> int:
-        """Draw a rounded rectangle on the canvas using a smooth polygon."""
+        """Draw a rounded rectangle on the canvas using a smooth
+        polygon."""
         try:
             rad = min(radius, (right - left) / 2.0, (bottom - top) / 2.0)
             points = (
