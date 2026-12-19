@@ -1,6 +1,13 @@
 __pycache__/
+*.pyc
+*.log
 docs/
 dsa_casestudies.py
-demo/
 demo_output/
 demo_tools/
+check_frames/
+.vscode/
+.venv/
+venv/
+.DS_Store
+Thumbs.db
