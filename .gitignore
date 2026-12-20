@@ -11,3 +11,10 @@ check_frames/
 venv/
 .DS_Store
 Thumbs.db
+presentation/audio/
+presentation/_frames/
+presentation/_tmp/
+presentation/_prev/
+presentation/**/_tmp/
+presentation/**/*.mp4
+presentation/**/*.wav
