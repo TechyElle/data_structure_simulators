@@ -86,10 +86,6 @@
 00:02:47,974 --> 00:02:50,000
 [Cielle Mae Peñamora] Over to you, Emmanuel!
 
-23
-00:02:50,000 --> 00:02:51,059
-[Emmanuel Aguilar] Thanks, Cielle!
-
 24
 00:02:51,059 --> 00:03:04,301
 [Emmanuel Aguilar] Now let's look at Case Study 2: the same ten-slot Parking Lot, but implemented as a Queue, which follows the FIFO rule—First In, First Out.
@@ -142,10 +138,6 @@
 00:04:51,292 --> 00:04:55,000
 [Emmanuel Aguilar] Next up is Marisol with Binary Trees!
 
-37
-00:04:55,000 --> 00:04:56,527
-[Marisol B. Dubpaleg] Thank you, Emmanuel!
-
 38
 00:04:56,527 --> 00:05:03,142
 [Marisol B. Dubpaleg] Moving on to Case Study 3, we have the Binary Tree Traversal simulator.
@@ -189,10 +181,6 @@
 48
 00:06:46,438 --> 00:06:50,000
 [Marisol B. Dubpaleg] Over to Cristian for Case Study 4!
-
-49
-00:06:50,000 --> 00:06:51,111
-[Cristian Talidong] Thanks, Marisol!
 
 50
 00:06:51,111 --> 00:06:58,333
@@ -238,10 +226,6 @@
 00:08:46,111 --> 00:08:50,000
 [Cristian Talidong] Over to Jayson for Case Study 5!
 
-61
-00:08:50,000 --> 00:08:51,667
-[Jayson Cris Mamaril] Thank you, Cristian!
-
 62
 00:08:51,667 --> 00:09:07,778
 [Jayson Cris Mamaril] Case Study 5 is Towers of Hanoi, a classic recursive puzzle built with three PegStack stacks: Peg A as Source, Peg B as Auxiliary, and Peg C as Destination.
@@ -286,10 +270,6 @@
 00:10:45,000 --> 00:10:50,000
 [Jayson Cris Mamaril] Now Marisol will walk us through our code architecture.
 
-73
-00:10:50,000 --> 00:10:50,952
-[Marisol B. Dubpaleg] Thanks, Jayson!
-
 74
 00:10:50,952 --> 00:11:00,952
 [Marisol B. Dubpaleg] Shifting from Towers of Hanoi to how we structured the code, every simulator in our project is split into two files:
@@ -314,10 +294,6 @@
 00:11:37,143 --> 00:11:40,000
 [Marisol B. Dubpaleg] Over to Jayson for code quality!
 
-80
-00:11:40,000 --> 00:11:41,087
-[Jayson Cris Mamaril] Thanks, Marisol!
-
 81
 00:11:41,087 --> 00:11:46,522
 [Jayson Cris Mamaril] Alongside clean file separation, we followed strict defensive programming standards.
@@ -341,10 +317,6 @@
 86
 00:12:26,739 --> 00:12:30,000
 [Jayson Cris Mamaril] Now Cristian will close us out!
-
-87
-00:12:30,000 --> 00:12:31,981
-[Cristian Talidong] Thank you, Jayson!
 
 88
 00:12:31,981 --> 00:12:49,811

@@ -9,11 +9,11 @@
 
 | # | Member | Assigned Segments | Recording Files | Approx. Time | Recorded? |
 |:-:|:---|:---|:---|---:|:---:|
-| 1 | Emmanuel Aguilar | Seg 3: Parking Lot (Queue) | `aguilar_seg3.wav` | 2:05 | [ ] |
-| 2 | Marisol B. Dubpaleg | Seg 4: Binary Tree Traversal + Seg 7: Architecture | `dubpaleg_seg4.wav`, `dubpaleg_seg7.wav` | 2:45 | [ ] |
-| 3 | Jayson Cris Mamaril | Seg 6: Towers of Hanoi + Seg 8: Code Quality | `mamaril_seg6.wav`, `mamaril_seg8.wav` | 2:50 | [ ] |
-| 4 | Cielle Mae Peñamora | Seg 1: Intro & Overview + Seg 2: Parking Lot (Stack) | `penamora_seg1.wav`, `penamora_seg2.wav` | 2:50 | [ ] |
-| 5 | Cristian Talidong | Seg 5: Binary Search Tree + Seg 9: Team & Closing | `talidong_seg5.wav`, `talidong_seg9.wav` | 2:35 | [ ] |
+| 1 | Emmanuel Aguilar | Seg 3: Parking Lot (Queue) | `aguilar_seg3.wav` | 1:58 est. / 2:05 slot | [ ] |
+| 2 | Marisol B. Dubpaleg | Seg 4: Binary Tree Traversal + Seg 7: Architecture | `dubpaleg_seg4.wav`, `dubpaleg_seg7.wav` | 2:37 est. / 2:45 slots | [ ] |
+| 3 | Jayson Cris Mamaril | Seg 6: Towers of Hanoi + Seg 8: Code Quality | `mamaril_seg6.wav`, `mamaril_seg8.wav` | 2:38 est. / 2:50 slots | [ ] |
+| 4 | Cielle Mae Peñamora | Seg 1: Intro & Overview + Seg 2: Parking Lot (Stack) | `penamora_seg1.wav`, `penamora_seg2.wav` | 2:43 est. / 2:50 slots | [ ] |
+| 5 | Cristian Talidong | Seg 5: Binary Search Tree + Seg 9: Team & Closing | `talidong_seg5.wav`, `talidong_seg9.wav` | 2:23 est. / 2:35 slots | [ ] |
 
 ---
 

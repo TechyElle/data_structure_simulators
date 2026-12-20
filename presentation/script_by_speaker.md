@@ -13,12 +13,12 @@ Use this file to record your own voice lines. Members are listed alphabetically 
 
 ---
 
-## 1. Emmanuel Aguilar (Total: 2:05 | 257 words)
+## 1. Emmanuel Aguilar (Total: 1:58 | 255 words)
 
-### Segment 3: Case 2 — Parking Lot (Queue, FIFO) | 02:50 – 04:55 (2:05 | 257 words)
+### Segment 3: Case 2 — Parking Lot (Queue, FIFO) | 02:50 – 04:55 (2:05 | 255 words; est. 1:58)
 *Clip: `demo/parking_lot_queue_demo.mp4` | Output file: `presentation/audio/aguilar_seg3.wav`*
 
-> Thanks, Cielle! Now let's look at Case Study 2: the same ten-slot Parking Lot, but implemented as a **Queue**, which follows the **FIFO** rule—First In, First Out.
+> Now let's look at Case Study 2: the same ten-slot Parking Lot, but implemented as a **Queue**, which follows the **FIFO** rule—First In, First Out.
 >
 > Unlike a stack, a queue has a **front** and a **rear**, just like a drive-thru lane. The first car to enter is the first car in line to leave.
 >
@@ -32,12 +32,12 @@ Use this file to record your own voice lines. Members are listed alphabetically 
 
 ---
 
-## 2. Marisol B. Dubpaleg (Total: 2:45 | 345 words)
+## 2. Marisol B. Dubpaleg (Total: 2:37 | 340 words)
 
-### Segment 4: Case 3 — Binary Tree Traversal | 04:55 – 06:50 (1:55 | 240 words)
+### Segment 4: Case 3 — Binary Tree Traversal | 04:55 – 06:50 (1:55 | 237 words; est. 1:49)
 *Clip: `demo/binary_tree_traversal_demo.mp4` + `tree_explainer.png` | Output file: `presentation/audio/dubpaleg_seg4.wav`*
 
-> Thank you, Emmanuel! Moving on to Case Study 3, we have the **Binary Tree Traversal** simulator.
+> Moving on to Case Study 3, we have the **Binary Tree Traversal** simulator.
 >
 > A binary tree is a hierarchy where each node can have at most two children: a left child and a right child. Our simulator supports up to depth 4 and 15 nodes, with four presets: Balanced 7, Full 15, Left-Heavy, and Right-Heavy.
 >
@@ -51,10 +51,10 @@ Use this file to record your own voice lines. Members are listed alphabetically 
 >
 > Watching both the live step log and these four sequences side by side makes it easy to compare depth-first and breadth-first traversal. Over to Cristian for Case Study 4!
 
-### Segment 7: Architecture & Data Separation | 10:50 – 11:40 (0:50 | 105 words)
+### Segment 7: Architecture & Data Separation | 10:50 – 11:40 (0:50 | 103 words; est. 0:48)
 *Visual: `presentation/_cards/arch_explainer.png` | Output file: `presentation/audio/dubpaleg_seg7.wav`*
 
-> Thanks, Jayson! Shifting from Towers of Hanoi to how we structured the code, every simulator in our project is split into **two files**:
+> Shifting from Towers of Hanoi to how we structured the code, every simulator in our project is split into **two files**:
 >
 > On the left is the **Data Holder** file—such as the parking lot data file or the Hanoi data file. It stores only constants, color palettes, and dataclass state objects, with zero business logic.
 >
@@ -64,12 +64,12 @@ Use this file to record your own voice lines. Members are listed alphabetically 
 
 ---
 
-## 3. Jayson Cris Mamaril (Total: 2:50 | 347 words)
+## 3. Jayson Cris Mamaril (Total: 2:38 | 342 words)
 
-### Segment 6: Case 5 — Towers of Hanoi | 08:50 – 10:50 (2:00 | 247 words)
+### Segment 6: Case 5 — Towers of Hanoi | 08:50 – 10:50 (2:00 | 244 words; est. 1:53)
 *Clip: `demo/towers_of_hanoi_demo.mp4` | Output file: `presentation/audio/mamaril_seg6.wav`*
 
-> Thank you, Cristian! Case Study 5 is **Towers of Hanoi**, a classic recursive puzzle built with three **PegStack** stacks: Peg A as Source, Peg B as Auxiliary, and Peg C as Destination.
+> Case Study 5 is **Towers of Hanoi**, a classic recursive puzzle built with three **PegStack** stacks: Peg A as Source, Peg B as Auxiliary, and Peg C as Destination.
 >
 > Our simulator supports **3 to 8 disks**. The goal is to move all disks from Peg A to Peg C following two rules: move only **one top disk** at a time, and **never place a larger disk on top of a smaller disk**.
 >
@@ -81,10 +81,10 @@ Use this file to record your own voice lines. Members are listed alphabetically 
 >
 > We click **Auto Solve**, **Pause** mid-way to inspect the pegs, and resume until all five disks stack on Peg C—solved in 31 moves! Now Marisol will walk us through our code architecture.
 
-### Segment 8: Code Quality & Self-Test | 11:40 – 12:30 (0:50 | 100 words)
+### Segment 8: Code Quality & Self-Test | 11:40 – 12:30 (0:50 | 98 words; est. 0:45)
 *Visual: `presentation/_cards/quality_explainer.png` | Output file: `presentation/audio/mamaril_seg8.wav`*
 
-> Thanks, Marisol! Alongside clean file separation, we followed strict defensive programming standards.
+> Alongside clean file separation, we followed strict defensive programming standards.
 >
 > Every functional boundary in our engines is wrapped in try-except blocks—catching specific errors like overflow or value errors first—so the app never crashes with a raw traceback.
 >
@@ -124,12 +124,12 @@ Use this file to record your own voice lines. Members are listed alphabetically 
 
 ---
 
-## 5. Cristian Talidong (Total: 2:35 | 314 words)
+## 5. Cristian Talidong (Total: 2:23 | 309 words)
 
-### Segment 5: Case 4 — Binary Search Tree | 06:50 – 08:50 (2:00 | 246 words)
+### Segment 5: Case 4 — Binary Search Tree | 06:50 – 08:50 (2:00 | 244 words; est. 1:53)
 *Clip: `demo/binary_search_tree_demo.mp4` | Output file: `presentation/audio/talidong_seg5.wav`*
 
-> Thanks, Marisol! For Case Study 4, we built a **Binary Search Tree**, or **BST**, simulator.
+> For Case Study 4, we built a **Binary Search Tree**, or **BST**, simulator.
 >
 > A BST is a binary tree with a strict ordering rule: for every node, smaller values go to the **left** child, and larger values go to the **right** child. In our implementation, **duplicate values also go to the right**, so equal numbers are kept without breaking the search order.
 >
@@ -141,9 +141,9 @@ Use this file to record your own voice lines. Members are listed alphabetically 
 >
 > Finally, we test **Delete** on `90` and `10`, and click **Reset**. Our delete logic handles all three cases: removing a leaf node directly, replacing a one-child node with its child, and for a two-child node, replacing it with its **inorder successor**—the smallest value in its right subtree. Over to Jayson for Case Study 5!
 
-### Segment 9: Team Summary & Closing | 12:30 – 13:05 (0:35 | 68 words)
+### Segment 9: Team Summary & Closing | 12:30 – 13:05 (0:35 | 65 words; est. 0:30)
 *Visual: `presentation/_cards/closing_card.png` | Output file: `presentation/audio/talidong_seg9.wav`*
 
-> Thank you, Jayson! Building these five simulators—Stack, Queue, Binary Tree Traversal, Binary Search Tree, and Towers of Hanoi—helped us connect DSA theory directly to visual behavior and clean software engineering.
+> Building these five simulators—Stack, Queue, Binary Tree Traversal, Binary Search Tree, and Towers of Hanoi—helped us connect DSA theory directly to visual behavior and clean software engineering.
 >
 > On behalf of Emmanuel Aguilar, Marisol B. Dubpaleg, Jayson Cris Mamaril, Cielle Mae Peñamora, and myself, Cristian Talidong—thank you for watching our presentation!

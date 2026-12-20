@@ -45,9 +45,9 @@
 - **Time:** 02:50 – 04:55 (2:05 / 125s)
 - **Visual:** `demo/parking_lot_queue_demo.mp4` (1.4x slower + 5.5s end hold)
 - **Speaker:** Emmanuel Aguilar
-- **Word Count:** 257 words | **Est. Time:** 1:59 (at 130 WPM)
+- **Word Count:** 255 words | **Est. Time:** 1:58 (at 130 WPM)
 
-> Thanks, Cielle! Now let's look at Case Study 2: the same ten-slot Parking Lot, but implemented as a **Queue**, which follows the **FIFO** rule—First In, First Out.
+> Now let's look at Case Study 2: the same ten-slot Parking Lot, but implemented as a **Queue**, which follows the **FIFO** rule—First In, First Out.
 >
 > Unlike a stack, a queue has a **front** and a **rear**, just like a drive-thru lane. The first car to enter is the first car in line to leave.
 >
@@ -65,9 +65,9 @@
 - **Time:** 04:55 – 06:50 (1:55 / 115s)
 - **Visual:** `demo/binary_tree_traversal_demo.mp4` (1.5x slower + hold = 35s) followed by `presentation/_cards/tree_explainer.png` (80s)
 - **Speaker:** Marisol B. Dubpaleg
-- **Word Count:** 240 words | **Est. Time:** 1:51 (at 130 WPM)
+- **Word Count:** 237 words | **Est. Time:** 1:49 (at 130 WPM)
 
-> Thank you, Emmanuel! Moving on to Case Study 3, we have the **Binary Tree Traversal** simulator.
+> Moving on to Case Study 3, we have the **Binary Tree Traversal** simulator.
 >
 > A binary tree is a hierarchy where each node can have at most two children: a left child and a right child. Our simulator supports up to depth 4 and 15 nodes, with four presets: Balanced 7, Full 15, Left-Heavy, and Right-Heavy.
 >
@@ -87,9 +87,9 @@
 - **Time:** 06:50 – 08:50 (2:00 / 120s)
 - **Visual:** `demo/binary_search_tree_demo.mp4` (1.5x slower + 29.8s end hold, muted)
 - **Speaker:** Cristian Talidong
-- **Word Count:** 246 words | **Est. Time:** 1:54 (at 130 WPM)
+- **Word Count:** 244 words | **Est. Time:** 1:53 (at 130 WPM)
 
-> Thanks, Marisol! For Case Study 4, we built a **Binary Search Tree**, or **BST**, simulator.
+> For Case Study 4, we built a **Binary Search Tree**, or **BST**, simulator.
 >
 > A BST is a binary tree with a strict ordering rule: for every node, smaller values go to the **left** child, and larger values go to the **right** child. In our implementation, **duplicate values also go to the right**, so equal numbers are kept without breaking the search order.
 >
@@ -107,9 +107,9 @@
 - **Time:** 08:50 – 10:50 (2:00 / 120s)
 - **Visual:** `demo/towers_of_hanoi_demo.mp4` (1.45x slower + 7.5s end hold)
 - **Speaker:** Jayson Cris Mamaril
-- **Word Count:** 247 words | **Est. Time:** 1:54 (at 130 WPM)
+- **Word Count:** 244 words | **Est. Time:** 1:53 (at 130 WPM)
 
-> Thank you, Cristian! Case Study 5 is **Towers of Hanoi**, a classic recursive puzzle built with three **PegStack** stacks: Peg A as Source, Peg B as Auxiliary, and Peg C as Destination.
+> Case Study 5 is **Towers of Hanoi**, a classic recursive puzzle built with three **PegStack** stacks: Peg A as Source, Peg B as Auxiliary, and Peg C as Destination.
 >
 > Our simulator supports **3 to 8 disks**. The goal is to move all disks from Peg A to Peg C following two rules: move only **one top disk** at a time, and **never place a larger disk on top of a smaller disk**.
 >
@@ -127,9 +127,9 @@
 - **Time:** 10:50 – 11:40 (0:50 / 50s)
 - **Visual:** `presentation/_cards/arch_explainer.png`
 - **Speaker:** Marisol B. Dubpaleg
-- **Word Count:** 105 words | **Est. Time:** 0:48 (at 130 WPM)
+- **Word Count:** 103 words | **Est. Time:** 0:48 (at 130 WPM)
 
-> Thanks, Jayson! Shifting from Towers of Hanoi to how we structured the code, every simulator in our project is split into **two files**:
+> Shifting from Towers of Hanoi to how we structured the code, every simulator in our project is split into **two files**:
 >
 > On the left is the **Data Holder** file—such as the parking lot data file or the Hanoi data file. It stores only constants, color palettes, and dataclass state objects, with zero business logic.
 >
@@ -143,9 +143,9 @@
 - **Time:** 11:40 – 12:30 (0:50 / 50s)
 - **Visual:** `presentation/_cards/quality_explainer.png`
 - **Speaker:** Jayson Cris Mamaril
-- **Word Count:** 100 words | **Est. Time:** 0:46 (at 130 WPM)
+- **Word Count:** 98 words | **Est. Time:** 0:45 (at 130 WPM)
 
-> Thanks, Marisol! Alongside clean file separation, we followed strict defensive programming standards.
+> Alongside clean file separation, we followed strict defensive programming standards.
 >
 > Every functional boundary in our engines is wrapped in try-except blocks—catching specific errors like overflow or value errors first—so the app never crashes with a raw traceback.
 >
@@ -159,9 +159,9 @@
 - **Time:** 12:30 – 13:05 (0:35 / 35s)
 - **Visual:** `presentation/_cards/closing_card.png`
 - **Speaker:** Cristian Talidong
-- **Word Count:** 68 words | **Est. Time:** 0:31 (at 130 WPM)
+- **Word Count:** 65 words | **Est. Time:** 0:30 (at 130 WPM)
 
-> Thank you, Jayson! Building these five simulators—Stack, Queue, Binary Tree Traversal, Binary Search Tree, and Towers of Hanoi—helped us connect DSA theory directly to visual behavior and clean software engineering.
+> Building these five simulators—Stack, Queue, Binary Tree Traversal, Binary Search Tree, and Towers of Hanoi—helped us connect DSA theory directly to visual behavior and clean software engineering.
 >
 > On behalf of Emmanuel Aguilar, Marisol B. Dubpaleg, Jayson Cris Mamaril, Cielle Mae Peñamora, and myself, Cristian Talidong—thank you for watching our presentation!
 
@@ -173,11 +173,11 @@
 |:---|:---|---:|:---|:---|
 | 1. Intro & Overview | Cielle Mae Peñamora | 116 | 0:54 | 0:55 |
 | 2. Case 1 (Stack) | Cielle Mae Peñamora | 237 | 1:49 | 1:55 |
-| 3. Case 2 (Queue) | Emmanuel Aguilar | 257 | 1:59 | 2:05 |
-| 4. Case 3 (Binary Tree) | Marisol B. Dubpaleg | 240 | 1:51 | 1:55 |
-| 5. Case 4 (BST) | Cristian Talidong | 246 | 1:54 | 2:00 |
-| 6. Case 5 (Hanoi) | Jayson Cris Mamaril | 247 | 1:54 | 2:00 |
-| 7. Architecture | Marisol B. Dubpaleg | 105 | 0:48 | 0:50 |
-| 8. Code Quality & Self-Test | Jayson Cris Mamaril | 100 | 0:46 | 0:50 |
-| 9. Team & Closing | Cristian Talidong | 68 | 0:31 | 0:35 |
-| **Total** | **All 5 Members** | **1,616** | **12:26** | **13:05** |
+| 3. Case 2 (Queue) | Emmanuel Aguilar | 255 | 1:58 | 2:05 |
+| 4. Case 3 (Binary Tree) | Marisol B. Dubpaleg | 237 | 1:49 | 1:55 |
+| 5. Case 4 (BST) | Cristian Talidong | 244 | 1:53 | 2:00 |
+| 6. Case 5 (Hanoi) | Jayson Cris Mamaril | 244 | 1:53 | 2:00 |
+| 7. Architecture | Marisol B. Dubpaleg | 103 | 0:48 | 0:50 |
+| 8. Code Quality & Self-Test | Jayson Cris Mamaril | 98 | 0:45 | 0:50 |
+| 9. Team & Closing | Cristian Talidong | 65 | 0:30 | 0:35 |
+| **Total** | **All 5 Members** | **1,599** | **12:19** | **13:05** |
