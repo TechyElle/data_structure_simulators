@@ -42,8 +42,8 @@
 
 | Member | Segments | Words | Est. Speech (130 WPM) | Slot Total |
 |:---|:---|---:|---:|---:|
-| Emmanuel Aguilar | Seg 3: Case 2 Queue (2:05) | 257 | 1:59 | **2:05** |
-| Marisol B. Dubpaleg | Seg 4: Case 3 Binary Tree (1:55) + Seg 7: Architecture (0:50) | 345 | 2:39 | **2:45** |
-| Jayson Cris Mamaril | Seg 6: Case 5 Hanoi (2:00) + Seg 8: Code Quality (0:50) | 347 | 2:40 | **2:50** |
+| Emmanuel Aguilar | Seg 3: Case 2 Queue (2:05) | 255 | 1:58 | **2:05** |
+| Marisol B. Dubpaleg | Seg 4: Case 3 Binary Tree (1:55) + Seg 7: Architecture (0:50) | 340 | 2:37 | **2:45** |
+| Jayson Cris Mamaril | Seg 6: Case 5 Hanoi (2:00) + Seg 8: Code Quality (0:50) | 342 | 2:38 | **2:50** |
 | Cielle Mae Peñamora | Seg 1: Intro (0:55) + Seg 2: Case 1 Stack (1:55) | 353 | 2:43 | **2:50** |
-| Cristian Talidong | Seg 5: Case 4 BST (2:00) + Seg 9: Closing (0:35) | 314 | 2:25 | **2:35** |
+| Cristian Talidong | Seg 5: Case 4 BST (2:00) + Seg 9: Closing (0:35) | 309 | 2:23 | **2:35** |

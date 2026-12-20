@@ -17,16 +17,16 @@ Each group member records **one WAV file per assigned segment** into `presentati
 
 ## Expected Files & Target Durations (Alphabetical by Surname)
 
-| Member | File Path | Segment | Target Time | Max Recommended |
-|:---|:---|:---|---:|---:|
-| Emmanuel Aguilar | `presentation/audio/aguilar_seg3.wav` | Seg 3: Case 2 (Queue) | 2:05 (125s) | 2:15 |
-| Marisol B. Dubpaleg | `presentation/audio/dubpaleg_seg4.wav` | Seg 4: Case 3 (Binary Tree) | 1:55 (115s) | 2:05 |
-| Marisol B. Dubpaleg | `presentation/audio/dubpaleg_seg7.wav` | Seg 7: Architecture | 0:50 (50s) | 0:55 |
-| Jayson Cris Mamaril | `presentation/audio/mamaril_seg6.wav` | Seg 6: Case 5 (Hanoi) | 2:00 (120s) | 2:10 |
-| Jayson Cris Mamaril | `presentation/audio/mamaril_seg8.wav` | Seg 8: Code Quality | 0:50 (50s) | 0:55 |
-| Cielle Mae Peñamora | `presentation/audio/penamora_seg1.wav` | Seg 1: Intro & Overview | 0:55 (55s) | 1:05 |
-| Cielle Mae Peñamora | `presentation/audio/penamora_seg2.wav` | Seg 2: Case 1 (Stack) | 1:55 (115s) | 2:05 |
-| Cristian Talidong | `presentation/audio/talidong_seg5.wav` | Seg 5: Case 4 (BST) | 2:00 (120s) | 2:10 |
-| Cristian Talidong | `presentation/audio/talidong_seg9.wav` | Seg 9: Team & Closing | 0:35 (35s) | 0:40 |
+| Member | File Path | Segment | Est. Speech | Target Time | Max Recommended |
+|:---|:---|:---|---:|---:|---:|
+| Emmanuel Aguilar | `presentation/audio/aguilar_seg3.wav` | Seg 3: Case 2 (Queue) | 1:58 | 2:05 (125s) | 2:15 |
+| Marisol B. Dubpaleg | `presentation/audio/dubpaleg_seg4.wav` | Seg 4: Case 3 (Binary Tree) | 1:49 | 1:55 (115s) | 2:05 |
+| Marisol B. Dubpaleg | `presentation/audio/dubpaleg_seg7.wav` | Seg 7: Architecture | 0:48 | 0:50 (50s) | 0:55 |
+| Jayson Cris Mamaril | `presentation/audio/mamaril_seg6.wav` | Seg 6: Case 5 (Hanoi) | 1:53 | 2:00 (120s) | 2:10 |
+| Jayson Cris Mamaril | `presentation/audio/mamaril_seg8.wav` | Seg 8: Code Quality | 0:45 | 0:50 (50s) | 0:55 |
+| Cielle Mae Peñamora | `presentation/audio/penamora_seg1.wav` | Seg 1: Intro & Overview | 0:54 | 0:55 (55s) | 1:05 |
+| Cielle Mae Peñamora | `presentation/audio/penamora_seg2.wav` | Seg 2: Case 1 (Stack) | 1:49 | 1:55 (115s) | 2:05 |
+| Cristian Talidong | `presentation/audio/talidong_seg5.wav` | Seg 5: Case 4 (BST) | 1:53 | 2:00 (120s) | 2:10 |
+| Cristian Talidong | `presentation/audio/talidong_seg9.wav` | Seg 9: Team & Closing | 0:30 | 0:35 (35s) | 0:40 |
 
 > **Verify anytime:** Run `python presentation/build.py --check` to check which WAVs are present, their exact durations, and the projected total runtime.
