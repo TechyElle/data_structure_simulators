@@ -1,0 +1,359 @@
+1
+00:00:00,000 --> 00:00:01,500
+[Cielle Mae Peñamora] Good day, everyone!
+
+2
+00:00:01,500 --> 00:00:14,000
+[Cielle Mae Peñamora] We are BSCpE students from the Polytechnic University of the Philippines, and today we are presenting our Data Structures and Algorithms project: Data Structure Simulators.
+
+3
+00:00:14,000 --> 00:00:23,000
+[Cielle Mae Peñamora] Instead of only printing text in a terminal, we built five interactive visual simulators using Python and CustomTkinter.
+
+4
+00:00:23,000 --> 00:00:31,500
+[Cielle Mae Peñamora] Watching data structures move in real time makes it much easier to see how their rules work.
+
+5
+00:00:31,500 --> 00:00:44,500
+[Cielle Mae Peñamora] Our project covers five classic case studies: a Stack-based Parking Lot, a Queue-based Parking Lot, Binary Tree Traversal, a Binary Search Tree, and Towers of Hanoi.
+
+6
+00:00:44,500 --> 00:00:51,500
+[Cielle Mae Peñamora] Every simulator follows the same clean two-file architecture and includes a built-in headless self-test.
+
+7
+00:00:51,500 --> 00:00:55,000
+[Cielle Mae Peñamora] Let's jump right into Case Study 1!
+
+8
+00:00:55,000 --> 00:01:05,639
+[Cielle Mae Peñamora] For Case Study 1, we have the Parking Lot Simulator using a Stack, which follows the LIFO rule—Last In, First Out.
+
+9
+00:01:05,639 --> 00:01:13,744
+[Cielle Mae Peñamora] Think of a dead-end, ten-slot parking lot with only one opening for both entrance and exit.
+
+10
+00:01:13,744 --> 00:01:23,877
+[Cielle Mae Peñamora] Because there is only one way out, the last car that parks is always the first car that can leave.
+
+11
+00:01:23,877 --> 00:01:32,489
+[Cielle Mae Peñamora] On screen, Cars 1, 2, and 3 enter one by one using push onto the lot stack.
+
+12
+00:01:32,489 --> 00:01:36,542
+[Cielle Mae Peñamora] Next, clicking Fill Lot fills all ten slots.
+
+13
+00:01:36,542 --> 00:01:47,181
+[Cielle Mae Peñamora] When we try to add another car, the simulator blocks it because the lot is full at 10 out of 10.
+
+14
+00:01:47,181 --> 00:01:54,273
+[Cielle Mae Peñamora] Now watch as we click Car 5 on the canvas and hit Depart Selected.
+
+15
+00:01:54,273 --> 00:01:58,833
+[Cielle Mae Peñamora] Car 5 is blocked by Cars 6 through 10.
+
+16
+00:01:58,833 --> 00:02:08,965
+[Cielle Mae Peñamora] So one by one, those blocking cars pop out of the lot and push onto the temporary street holding stack.
+
+17
+00:02:08,965 --> 00:02:18,590
+[Cielle Mae Peñamora] Once Car 5 leaves, the blockers pop back from the street and push into the lot in reverse order.
+
+18
+00:02:18,590 --> 00:02:28,216
+[Cielle Mae Peñamora] On the right, the Live Movement Log records every entry and exit, including blockers that step out and re-enter.
+
+19
+00:02:28,216 --> 00:02:35,815
+[Cielle Mae Peñamora] Next, we raise the speed to 2.0x and pick Car 1—the bottom car—from the dropdown.
+
+20
+00:02:35,815 --> 00:02:44,427
+[Cielle Mae Peñamora] All nine cars above it move to the street, Car 1 departs, and the nine cars return.
+
+21
+00:02:44,427 --> 00:02:47,974
+[Cielle Mae Peñamora] Finally, Car 11 parks in Slot 9.
+
+22
+00:02:47,974 --> 00:02:50,000
+[Cielle Mae Peñamora] Over to you, Emmanuel!
+
+23
+00:02:50,000 --> 00:02:51,059
+[Emmanuel Aguilar] Thanks, Cielle!
+
+24
+00:02:51,059 --> 00:03:04,301
+[Emmanuel Aguilar] Now let's look at Case Study 2: the same ten-slot Parking Lot, but implemented as a Queue, which follows the FIFO rule—First In, First Out.
+
+25
+00:03:04,301 --> 00:03:12,775
+[Emmanuel Aguilar] Unlike a stack, a queue has a front and a rear, just like a drive-thru lane.
+
+26
+00:03:12,775 --> 00:03:19,661
+[Emmanuel Aguilar] The first car to enter is the first car in line to leave.
+
+27
+00:03:19,661 --> 00:03:30,254
+[Emmanuel Aguilar] On screen, we start by entering Cars 1, 2, and 3, then click Fill Lot to fill all ten slots.
+
+28
+00:03:30,254 --> 00:03:35,021
+[Emmanuel Aguilar] Trying to enter another car while full is blocked.
+
+29
+00:03:35,021 --> 00:03:39,788
+[Emmanuel Aguilar] Now we select Car 4 and click Depart Selected.
+
+30
+00:03:39,788 --> 00:03:53,030
+[Emmanuel Aguilar] Because Cars 1, 2, and 3 are ahead of Car 4 at the front, they dequeue from the lot into the temporary street holding queue.
+
+31
+00:03:53,030 --> 00:04:11,038
+[Emmanuel Aguilar] Once Car 4 departs permanently, Cars 6 through 10 behind it shift forward to Slots 1 through 5, and Cars 1, 2, and 3 re-enter at the rear in Slots 6, 7, and 8.
+
+32
+00:04:11,038 --> 00:04:20,572
+[Emmanuel Aguilar] Next, we set the speed slider to 2.0x and select Car 5, which is now at the front.
+
+33
+00:04:20,572 --> 00:04:31,695
+[Emmanuel Aguilar] Since nothing is blocking the front exit, Car 5 departs directly without any other car having to move to the street.
+
+34
+00:04:31,695 --> 00:04:39,640
+[Emmanuel Aguilar] Finally, we click Enter Car, and Car 11 joins at the rear in Slot 9.
+
+35
+00:04:39,640 --> 00:04:51,292
+[Emmanuel Aguilar] Comparing Case 1 and Case 2 shows how switching from a LIFO Stack to a FIFO Queue completely changes how cars move.
+
+36
+00:04:51,292 --> 00:04:55,000
+[Emmanuel Aguilar] Next up is Marisol with Binary Trees!
+
+37
+00:04:55,000 --> 00:04:56,527
+[Marisol B. Dubpaleg] Thank you, Emmanuel!
+
+38
+00:04:56,527 --> 00:05:03,142
+[Marisol B. Dubpaleg] Moving on to Case Study 3, we have the Binary Tree Traversal simulator.
+
+39
+00:05:03,142 --> 00:05:14,336
+[Marisol B. Dubpaleg] A binary tree is a hierarchy where each node can have at most two children: a left child and a right child.
+
+40
+00:05:14,336 --> 00:05:24,513
+[Marisol B. Dubpaleg] Our simulator supports up to depth 4 and 15 nodes, with four presets: Balanced 7, Full 15, Left-Heavy, and Right-Heavy.
+
+41
+00:05:24,513 --> 00:05:50,465
+[Marisol B. Dubpaleg] In the demo clip, you can see the Balanced 7 tree running Preorder at 1.5x speed—lighting up visited nodes in green and the active node in gold—before switching to Level-Order at 2.5x, Postorder on the Full 15 tree at 4.0x, and Inorder on the Left-Heavy tree where node 99 is added.
+
+42
+00:05:50,465 --> 00:06:01,150
+[Marisol B. Dubpaleg] Now look at the explainer card to see all four traversal rules clearly on the same seven-node tree, A through G:
+
+43
+00:06:01,150 --> 00:06:08,274
+[Marisol B. Dubpaleg] - Preorder visits Root, Left, then Right: A, B, D, E, C, F, G.
+
+44
+00:06:08,274 --> 00:06:15,398
+[Marisol B. Dubpaleg] - Inorder visits Left, Root, then Right: D, B, E, A, F, C, G.
+
+45
+00:06:15,398 --> 00:06:22,522
+[Marisol B. Dubpaleg] - Postorder visits Left, Right, then Root: D, E, B, F, G, C, A.
+
+46
+00:06:22,522 --> 00:06:35,243
+[Marisol B. Dubpaleg] - Level-Order, or Breadth-First Search, uses a queue to visit nodes level by level from top to bottom: A, B, C, D, E, F, G.
+
+47
+00:06:35,243 --> 00:06:46,438
+[Marisol B. Dubpaleg] Watching both the live step log and these four sequences side by side makes it easy to compare depth-first and breadth-first traversal.
+
+48
+00:06:46,438 --> 00:06:50,000
+[Marisol B. Dubpaleg] Over to Cristian for Case Study 4!
+
+49
+00:06:50,000 --> 00:06:51,111
+[Cristian Talidong] Thanks, Marisol!
+
+50
+00:06:51,111 --> 00:06:58,333
+[Cristian Talidong] For Case Study 4, we built a Binary Search Tree, or BST, simulator.
+
+51
+00:06:58,333 --> 00:07:14,444
+[Cristian Talidong] A BST is a binary tree with a strict ordering rule: for every node, smaller values go to the left child, and larger values go to the right child.
+
+52
+00:07:14,444 --> 00:07:25,556
+[Cristian Talidong] In our implementation, duplicate values also go to the right, so equal numbers are kept without breaking the search order.
+
+53
+00:07:25,556 --> 00:07:37,778
+[Cristian Talidong] On screen, we type comma-separated numbers—50, 70, 60, 30, 40, 20, 80—and click Generate to build the tree on the dark canvas.
+
+54
+00:07:37,778 --> 00:07:47,222
+[Cristian Talidong] Notice the traversal bar at the top, which shows the current Preorder sequence as the tree updates.
+
+55
+00:07:47,222 --> 00:07:59,444
+[Cristian Talidong] Next, we type 90 and 10 in the Value box and click Insert to place them into the tree one by one.
+
+56
+00:07:59,444 --> 00:08:11,111
+[Cristian Talidong] Because of the BST ordering rule, Search is fast: at each node, we compare the target and go left or right.
+
+57
+00:08:11,111 --> 00:08:20,000
+[Cristian Talidong] When we search for 90, the simulator highlights node 90 in white right on the canvas.
+
+58
+00:08:20,000 --> 00:08:26,111
+[Cristian Talidong] Finally, we test Delete on 90 and 10, and click Reset.
+
+59
+00:08:26,111 --> 00:08:46,111
+[Cristian Talidong] Our delete logic handles all three cases: removing a leaf node directly, replacing a one-child node with its child, and for a two-child node, replacing it with its inorder successor—the smallest value in its right subtree.
+
+60
+00:08:46,111 --> 00:08:50,000
+[Cristian Talidong] Over to Jayson for Case Study 5!
+
+61
+00:08:50,000 --> 00:08:51,667
+[Jayson Cris Mamaril] Thank you, Cristian!
+
+62
+00:08:51,667 --> 00:09:07,778
+[Jayson Cris Mamaril] Case Study 5 is Towers of Hanoi, a classic recursive puzzle built with three PegStack stacks: Peg A as Source, Peg B as Auxiliary, and Peg C as Destination.
+
+63
+00:09:07,778 --> 00:09:11,667
+[Jayson Cris Mamaril] Our simulator supports 3 to 8 disks.
+
+64
+00:09:11,667 --> 00:09:31,667
+[Jayson Cris Mamaril] The goal is to move all disks from Peg A to Peg C following two rules: move only one top disk at a time, and never place a larger disk on top of a smaller disk.
+
+65
+00:09:31,667 --> 00:09:40,556
+[Jayson Cris Mamaril] In the demo, we start with 4 disks and make three manual moves at 1.5x speed.
+
+66
+00:09:40,556 --> 00:09:55,000
+[Jayson Cris Mamaril] Then we intentionally try an illegal move from Peg A to Peg B, placing a larger disk onto a smaller one—and the simulator blocks it cleanly.
+
+67
+00:09:55,000 --> 00:10:08,333
+[Jayson Cris Mamaril] Next, we click Step Move three times to see optimal single moves, and Undo twice to reverse them while updating the Live Move Log.
+
+68
+00:10:08,333 --> 00:10:15,556
+[Jayson Cris Mamaril] Then we reset, switch to 5 disks, and raise the speed to 2.0x.
+
+69
+00:10:15,556 --> 00:10:25,556
+[Jayson Cris Mamaril] Notice the optimal move counter: the minimum number of moves is two to the power n, minus one.
+
+70
+00:10:25,556 --> 00:10:32,222
+[Jayson Cris Mamaril] For 4 disks, that is 15 moves; for 5 disks, 31 moves.
+
+71
+00:10:32,222 --> 00:10:45,000
+[Jayson Cris Mamaril] We click Auto Solve, Pause mid-way to inspect the pegs, and resume until all five disks stack on Peg C—solved in 31 moves!
+
+72
+00:10:45,000 --> 00:10:50,000
+[Jayson Cris Mamaril] Now Marisol will walk us through our code architecture.
+
+73
+00:10:50,000 --> 00:10:50,952
+[Marisol B. Dubpaleg] Thanks, Jayson!
+
+74
+00:10:50,952 --> 00:11:00,952
+[Marisol B. Dubpaleg] Shifting from Towers of Hanoi to how we structured the code, every simulator in our project is split into two files:
+
+75
+00:11:00,952 --> 00:11:10,000
+[Marisol B. Dubpaleg] On the left is the Data Holder file—such as the parking lot data file or the Hanoi data file.
+
+76
+00:11:10,000 --> 00:11:16,667
+[Marisol B. Dubpaleg] It stores only constants, color palettes, and dataclass state objects, with zero business logic.
+
+77
+00:11:16,667 --> 00:11:28,095
+[Marisol B. Dubpaleg] On the right is the Execution Engine file, which imports the Data Holder and runs the actual data structure operations, animations, and user interface.
+
+78
+00:11:28,095 --> 00:11:37,143
+[Marisol B. Dubpaleg] We also use a type-checking guard for type hints so the two files never create circular imports at runtime.
+
+79
+00:11:37,143 --> 00:11:40,000
+[Marisol B. Dubpaleg] Over to Jayson for code quality!
+
+80
+00:11:40,000 --> 00:11:41,087
+[Jayson Cris Mamaril] Thanks, Marisol!
+
+81
+00:11:41,087 --> 00:11:46,522
+[Jayson Cris Mamaril] Alongside clean file separation, we followed strict defensive programming standards.
+
+82
+00:11:46,522 --> 00:12:01,196
+[Jayson Cris Mamaril] Every functional boundary in our engines is wrapped in try-except blocks—catching specific errors like overflow or value errors first—so the app never crashes with a raw traceback.
+
+83
+00:12:01,196 --> 00:12:09,348
+[Jayson Cris Mamaril] We also followed consistent snake-case naming, 79-character code lines, 72-character comment lines, and plain-spoken comments.
+
+84
+00:12:09,348 --> 00:12:16,413
+[Jayson Cris Mamaril] Most importantly, every simulator includes a headless self-test flag, shown on the card.
+
+85
+00:12:16,413 --> 00:12:26,739
+[Jayson Cris Mamaril] Running it verifies all core data structure operations without opening a window and prints that all self-test assertions passed.
+
+86
+00:12:26,739 --> 00:12:30,000
+[Jayson Cris Mamaril] Now Cristian will close us out!
+
+87
+00:12:30,000 --> 00:12:31,981
+[Cristian Talidong] Thank you, Jayson!
+
+88
+00:12:31,981 --> 00:12:49,811
+[Cristian Talidong] Building these five simulators—Stack, Queue, Binary Tree Traversal, Binary Search Tree, and Towers of Hanoi—helped us connect DSA theory directly to visual behavior and clean software engineering.
+
+89
+00:12:49,811 --> 00:12:54,434
+[Cristian Talidong] On behalf of Emmanuel Aguilar, Marisol B.
+
+90
+00:12:54,434 --> 00:13:05,000
+[Cristian Talidong] Dubpaleg, Jayson Cris Mamaril, Cielle Mae Peñamora, and myself, Cristian Talidong—thank you for watching our presentation!
